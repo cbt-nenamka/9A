@@ -42,12 +42,24 @@
   <button id="btnStaf">Login staf</button>
 </fieldset>
 
+<fieldset>
+  <legend>4. Alur ujian siswa (login siswa dulu)</legend>
+  <label for="tokenUjian">Token ujian</label>
+  <input id="tokenUjian" value="UJI123" autocomplete="off">
+  <button id="btnDaftar">Daftar ujian</button>
+  <button id="btnMulai">Mulai ujian</button>
+  <button id="btnSimpan">Simpan jawaban contoh</button>
+  <button id="btnSelesai">Kirim (selesai)</button>
+</fieldset>
+
 <h3>Hasil</h3>
 <pre id="hasil">Belum ada.</pre>
 
 <script src="config.js"></script>
 <script>
   const out = document.getElementById('hasil');
+  let tokenSiswa = null;
+  let soalUji = [];
 
   async function panggil(aksi, data, token) {
     if (!window.CONFIG || String(CONFIG.URL_GAS).indexOf('GANTI') === 0) {
@@ -81,6 +93,7 @@
 
   async function login(judul, jenis, id, sandi) {
     const r = await panggil('login', { jenis: jenis, id: id, sandi: sandi });
+    if (r.ok && jenis === 'siswa') tokenSiswa = r.token;
     tampil(judul, r);
     if (r.ok) {
       const cek = await panggil('saya', null, r.token);
@@ -99,6 +112,55 @@
   document.getElementById('btnStaf').onclick = function () {
     jalankan('Hasil login staf:', function (j) {
       return login(j, 'staf', document.getElementById('user').value, document.getElementById('sandiStaf').value);
+    });
+  };
+
+  // ---- Bagian 4: alur ujian siswa ----
+
+  function wajibLogin() {
+    if (!tokenSiswa) throw new Error('Login siswa dulu (bagian 2).');
+  }
+
+  document.getElementById('btnDaftar').onclick = function () {
+    jalankan('Daftar ujian:', async function (j) {
+      wajibLogin();
+      tampil(j, await panggil('ujian_tersedia', null, tokenSiswa));
+    });
+  };
+  document.getElementById('btnMulai').onclick = function () {
+    jalankan('Mulai ujian:', async function (j) {
+      wajibLogin();
+      const r = await panggil('mulai_ujian', { id_paket: 'PKT-UJI', token_ujian: document.getElementById('tokenUjian').value }, tokenSiswa);
+      if (r.ok) soalUji = r.soal;
+      const ringkas = r.ok ? {
+        ok: true, jumlah_soal: r.soal.length, durasi_menit: r.paket.durasi_menit,
+        sisa_detik: Math.round((r.batas_ms - r.server_ms) / 1000),
+        kirim_aktif_dalam_detik: Math.round((r.kirim_aktif_ms - r.server_ms) / 1000),
+        tipe_soal: r.soal.map(function (x) { return x.no + ':' + x.tipe; }).join(', '),
+        ada_kunci_di_soal: r.soal.some(function (x) { return 'kunci' in x; }),
+        jawaban_tersimpan: Object.keys(r.jawaban).length
+      } : r;
+      tampil(j, ringkas);
+    });
+  };
+  document.getElementById('btnSimpan').onclick = function () {
+    jalankan('Simpan jawaban contoh:', async function (j) {
+      wajibLogin();
+      if (!soalUji.length) throw new Error('Tekan "Mulai ujian" dulu.');
+      const jawaban = {};
+      soalUji.forEach(function (s) {
+        if (s.tipe === 'PG') jawaban[s.id] = { j: 'B', r: 0 };
+        if (s.tipe === 'MCMA') jawaban[s.id] = { j: 'A,C', r: 1 };
+        if (s.tipe === 'KATEGORI') jawaban[s.id] = { j: s.opsi.map(function (o, i) { return i % 2 ? s.label[1] : s.label[0]; }).join(','), r: 0 };
+        if (s.tipe === 'URAIAN') jawaban[s.id] = { j: 'Kurangi 3, lalu bagi 2.', r: 0 };
+      });
+      tampil(j, await panggil('simpan_jawaban', { id_paket: 'PKT-UJI', jawaban: jawaban, pindah_tab: 0 }, tokenSiswa));
+    });
+  };
+  document.getElementById('btnSelesai').onclick = function () {
+    jalankan('Kirim (selesai):', async function (j) {
+      wajibLogin();
+      tampil(j, await panggil('selesai_ujian', { id_paket: 'PKT-UJI', jawaban: {}, pindah_tab: 0 }, tokenSiswa));
     });
   };
 </script>
