@@ -74,6 +74,7 @@
               <li>Pastikan koneksi internet stabil.</li>
               <li>Dilarang membuka tab lain (Anti-Cheat aktif).</li>
               <li>Gunakan browser Google Chrome terbaru.</li>
+              <li>Ketik No. Peserta dan kata sandi dengan HURUF KAPITAL sesuai kartu peserta.</li>
             </ul>
           </div>
         </div>
@@ -95,10 +96,10 @@
 
           <form id="login-form" class="space-y-6" autocomplete="off">
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1" for="inp-nis">NIS</label>
+              <label class="block text-sm font-medium text-gray-700 mb-1" for="inp-nis">No. Peserta</label>
               <div class="relative">
                 <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400"><i class="fa-solid fa-user"></i></span>
-                <input type="text" id="inp-nis" inputmode="text" class="pl-10 w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" placeholder="Nomor Induk Siswa" required>
+                <input type="text" id="inp-nis" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" class="pl-10 w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" placeholder="Contoh: P1234567890" required>
               </div>
             </div>
 
@@ -106,7 +107,7 @@
               <label class="block text-sm font-medium text-gray-700 mb-1" for="inp-sandi">Kata sandi</label>
               <div class="relative">
                 <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400"><i class="fa-solid fa-key"></i></span>
-                <input type="password" id="inp-sandi" class="pl-10 w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" placeholder="********" required>
+                <input type="password" id="inp-sandi" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" class="pl-10 w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" placeholder="********" required>
               </div>
             </div>
 
@@ -121,6 +122,9 @@
 
           <div class="mt-8 text-center text-xs text-gray-400" id="login-footer">
             &copy; 2026 Nenamka CALAKAN v1.0
+          </div>
+          <div class="mt-2 text-center text-xs">
+            <a href="staf.html" class="text-gray-400 hover:text-blue-600">Masuk untuk guru, admin, dan pengawas</a>
           </div>
         </div>
       </div>
@@ -463,9 +467,17 @@
       }
       S.token = null;
       loader(true);
-      api('login', { jenis: 'siswa', id: $('inp-nis').value.trim(), sandi: $('inp-sandi').value })
+      var nomor = $('inp-nis').value.trim();
+      var sandiMasuk = $('inp-sandi').value;
+      api('login', { jenis: 'siswa', id: nomor, sandi: sandiMasuk })
         .then(function (j) {
-          if (!j.ok) { loader(false); tampilError(j.pesan || 'Login gagal.'); return null; }
+          if (!j.ok) {
+            loader(false);
+            var pesan = j.pesan || 'Login gagal.';
+            if (/[a-z]/.test(nomor + sandiMasuk)) pesan += ' Gunakan HURUF KAPITAL seperti pada kartu peserta.';
+            tampilError(pesan);
+            return null;
+          }
           S.token = j.token; S.profil = j.profil;
           simpanSesi();
           $('inp-sandi').value = '';

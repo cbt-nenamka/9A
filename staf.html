@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Masuk Staf - Nenamka CALAKAN</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="min-h-screen bg-gradient-to-br from-blue-900 to-blue-700 flex items-center justify-center p-4 font-sans antialiased text-gray-800">
+
+  <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+    <div class="h-2 bg-blue-900"></div>
+    <div class="p-8">
+      <div class="flex items-center gap-3 mb-1">
+        <div class="w-10 h-10 bg-blue-900 rounded-lg flex items-center justify-center text-white text-lg">
+          <i class="fa-solid fa-user-shield"></i>
+        </div>
+        <div>
+          <h1 class="text-xl font-bold text-gray-800" id="judul">Nenamka CALAKAN</h1>
+          <p class="text-xs text-gray-500" id="sekolah">SMP Negeri 6 Majalengka</p>
+        </div>
+      </div>
+      <p class="text-gray-500 mt-4 mb-6">Masuk untuk admin, guru, dan pengawas <span id="kelas" class="inline-block text-xs font-semibold px-2 py-1 rounded-full bg-blue-100 text-blue-700 ml-1"></span></p>
+
+      <form id="form-masuk" class="space-y-5" autocomplete="off">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1" for="inp-user">Nama pengguna</label>
+          <div class="relative">
+            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400"><i class="fa-solid fa-user"></i></span>
+            <input type="text" id="inp-user" autocapitalize="off" autocorrect="off" spellcheck="false" class="pl-10 w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" required>
+          </div>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1" for="inp-sandi">Kata sandi</label>
+          <div class="relative">
+            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400"><i class="fa-solid fa-key"></i></span>
+            <input type="password" id="inp-sandi" class="pl-10 w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" required>
+          </div>
+        </div>
+
+        <div id="galat" class="hidden p-3 bg-red-100 text-red-700 text-sm rounded-lg flex items-center gap-2">
+          <i class="fa-solid fa-circle-exclamation"></i> <span id="galat-pesan"></span>
+        </div>
+
+        <button type="submit" id="btn-masuk" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-full shadow-lg transition active:scale-95 disabled:opacity-60">
+          MASUK <i class="fa-solid fa-arrow-right ml-2"></i>
+        </button>
+      </form>
+
+      <div class="mt-6 text-center text-sm">
+        <a href="index.html" class="text-blue-600 hover:underline"><i class="fa-solid fa-arrow-left mr-1"></i>Halaman login siswa</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="staf-umum.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    var CFG = NC.CFG;
+    // Halaman dashboard yang sudah tersedia per peran (guru dan pengawas menyusul)
+    var HALAMAN = { admin: 'admin.html' };
+    var NAMA_PERAN = { admin: 'admin', guru: 'guru', pengawas: 'pengawas' };
+
+    function $(id) { return document.getElementById(id); }
+    function tampilGalat(pesan) { $('galat-pesan').textContent = pesan; $('galat').classList.remove('hidden'); }
+
+    document.title = 'Masuk Staf - ' + (CFG.NAMA_APLIKASI || 'Nenamka CALAKAN');
+    $('judul').textContent = CFG.NAMA_APLIKASI || 'Nenamka CALAKAN';
+    $('sekolah').textContent = CFG.SEKOLAH || '';
+    if (CFG.NAMA_KELAS) $('kelas').textContent = 'Kelas ' + CFG.NAMA_KELAS; else $('kelas').classList.add('hidden');
+
+    function arahkan(peran) {
+      if (HALAMAN[peran]) { location.replace(HALAMAN[peran]); return true; }
+      NC.hapus();
+      tampilGalat('Dashboard ' + (NAMA_PERAN[peran] || peran) + ' belum tersedia. Akan hadir pada tahap berikutnya.');
+      return false;
+    }
+
+    // Sudah masuk sebelumnya: langsung ke dashboard (bila sesi sudah habis, dashboard mengembalikan ke sini)
+    var ada = NC.sesi();
+    if (ada && ada.profil && HALAMAN[ada.profil.peran]) { location.replace(HALAMAN[ada.profil.peran]); return; }
+
+    $('form-masuk').addEventListener('submit', function (e) {
+      e.preventDefault();
+      $('galat').classList.add('hidden');
+      if (!CFG.URL_GAS || String(CFG.URL_GAS).indexOf('GANTI') === 0) { tampilGalat('Alamat server belum diatur (config.js).'); return; }
+      $('btn-masuk').disabled = true;
+      NC.login($('inp-user').value.trim(), $('inp-sandi').value)
+        .then(function (j) {
+          if (!j.ok) { tampilGalat(j.pesan || 'Gagal masuk.'); return; }
+          $('inp-sandi').value = '';
+          arahkan(j.profil.peran);
+        })
+        .catch(function () { tampilGalat('Tidak dapat terhubung ke server. Periksa koneksi internet Anda.'); })
+        .then(function () { $('btn-masuk').disabled = false; });
+    });
+  })();
+  </script>
+</body>
+</html>

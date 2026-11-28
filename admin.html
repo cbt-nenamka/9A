@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Admin - Nenamka CALAKAN</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <style>
+    button:disabled { cursor: not-allowed; opacity: 0.5; }
+
+    /* ---- Kartu peserta (hanya tampil saat dicetak) ---- */
+    #area-cetak { display: none; }
+    .halaman-cetak { display: grid; grid-template-columns: repeat(2, 93mm); grid-auto-rows: 62mm; gap: 3mm 4mm; page-break-after: always; }
+    .halaman-cetak:last-child { page-break-after: auto; }
+    .kartu { border: 1px dashed #555; padding: 3mm 4mm; box-sizing: border-box; overflow: hidden; font-family: Arial, sans-serif; color: #000; background: #fff; }
+    .kartu-kop { text-align: center; border-bottom: 1px solid #000; padding-bottom: 1.5mm; margin-bottom: 2mm; line-height: 1.25; }
+    .kartu-kop strong { display: block; font-size: 10pt; text-transform: uppercase; }
+    .kartu-kop span { display: block; font-size: 8pt; }
+    .kartu-isi { font-size: 9pt; width: 100%; border-collapse: collapse; }
+    .kartu-isi td { padding: 0.6mm 1mm; vertical-align: top; }
+    .kartu-isi td:first-child { width: 24mm; white-space: nowrap; }
+    .kartu-isi td:nth-child(2) { width: 3mm; }
+    .kartu-kode { font-family: 'Courier New', monospace; font-weight: 700; font-size: 12pt; letter-spacing: 1px; }
+    .kartu-cat { font-size: 6.5pt; margin-top: 1.5mm; border-top: 1px solid #999; padding-top: 1mm; line-height: 1.3; }
+    @media print {
+      #app, [data-modal] { display: none !important; }
+      #area-cetak { display: block !important; }
+      @page { size: A4; margin: 10mm; }
+      body { background: #fff !important; }
+    }
+  </style>
+</head>
+<body class="bg-gray-100 font-sans antialiased text-gray-800">
+
+  <div id="app" class="min-h-screen flex flex-col">
+    <!-- BILAH ATAS -->
+    <header class="bg-blue-900 text-white px-4 h-14 flex items-center justify-between shadow">
+      <div class="flex items-center gap-3">
+        <i class="fa-solid fa-graduation-cap"></i>
+        <span class="font-bold" id="h-judul">Nenamka CALAKAN</span>
+        <span class="text-blue-200 text-sm hidden sm:inline" id="h-kelas"></span>
+      </div>
+      <div class="flex items-center gap-4 text-sm">
+        <span class="flex items-center gap-2 bg-blue-800 px-3 py-1 rounded-full"><i class="fa-solid fa-user-shield"></i><span id="h-nama">Admin</span></span>
+        <button id="btn-keluar" class="text-blue-100 hover:text-white" title="Keluar"><i class="fa-solid fa-right-from-bracket"></i><span class="hidden sm:inline ml-1">Keluar</span></button>
+      </div>
+    </header>
+
+    <div class="flex flex-col md:flex-row flex-1">
+      <!-- MENU -->
+      <aside class="md:w-56 bg-white border-b md:border-b-0 md:border-r flex md:flex-col overflow-x-auto md:overflow-visible p-2 gap-1">
+        <button class="nav-btn text-left px-3 py-2 rounded-lg hover:bg-blue-50 whitespace-nowrap" data-sec="beranda"><i class="fa-solid fa-house w-5"></i> Beranda</button>
+        <button class="nav-btn text-left px-3 py-2 rounded-lg hover:bg-blue-50 whitespace-nowrap" data-sec="siswa"><i class="fa-solid fa-users w-5"></i> Siswa</button>
+        <button class="nav-segera text-left px-3 py-2 rounded-lg text-gray-400 whitespace-nowrap"><i class="fa-solid fa-chalkboard-user w-5"></i> Guru dan Pengawas</button>
+        <button class="nav-segera text-left px-3 py-2 rounded-lg text-gray-400 whitespace-nowrap"><i class="fa-solid fa-book w-5"></i> Mata Pelajaran</button>
+        <button class="nav-segera text-left px-3 py-2 rounded-lg text-gray-400 whitespace-nowrap"><i class="fa-solid fa-database w-5"></i> Bank Soal</button>
+        <button class="nav-segera text-left px-3 py-2 rounded-lg text-gray-400 whitespace-nowrap"><i class="fa-solid fa-file-pen w-5"></i> Paket Ujian</button>
+        <button class="nav-segera text-left px-3 py-2 rounded-lg text-gray-400 whitespace-nowrap"><i class="fa-solid fa-chart-column w-5"></i> Rekap Nilai</button>
+      </aside>
+
+      <main class="flex-1 p-4 md:p-6 min-w-0">
+
+        <!-- BERANDA -->
+        <section id="sec-beranda">
+          <h2 class="text-2xl font-bold text-blue-900 mb-4">Beranda</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-white rounded-xl p-5 shadow-sm border">
+              <div class="text-xs text-gray-500 uppercase font-bold">Siswa aktif</div>
+              <div id="st-aktif" class="text-3xl font-bold text-blue-900">-</div>
+            </div>
+            <div class="bg-white rounded-xl p-5 shadow-sm border">
+              <div class="text-xs text-gray-500 uppercase font-bold">Total siswa</div>
+              <div id="st-total" class="text-3xl font-bold text-blue-900">-</div>
+            </div>
+            <div class="bg-white rounded-xl p-5 shadow-sm border">
+              <div class="text-xs text-gray-500 uppercase font-bold">Kelas</div>
+              <div id="st-kelas" class="text-3xl font-bold text-blue-900">-</div>
+            </div>
+          </div>
+          <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-white rounded-xl p-5 border">
+              <h3 class="font-bold mb-2"><i class="fa-solid fa-circle-check text-green-600 mr-2"></i>Tersedia sekarang</h3>
+              <ul class="list-disc pl-5 text-sm text-gray-600 space-y-1">
+                <li>Unggah daftar siswa dari Excel</li>
+                <li>Cetak kartu peserta</li>
+                <li>Atur ulang kata sandi, nonaktifkan, dan hapus siswa</li>
+              </ul>
+            </div>
+            <div class="bg-white rounded-xl p-5 border">
+              <h3 class="font-bold mb-2"><i class="fa-regular fa-clock text-gray-400 mr-2"></i>Menyusul</h3>
+              <ul class="list-disc pl-5 text-sm text-gray-600 space-y-1">
+                <li>Akun guru dan pengawas, mata pelajaran</li>
+                <li>Bank soal (unggah zip) dan paket ujian</li>
+                <li>Persetujuan paket dan rekap nilai</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- SISWA -->
+        <section id="sec-siswa" class="hidden">
+          <h2 class="text-2xl font-bold text-blue-900 mb-4">Siswa</h2>
+
+          <!-- Daftar -->
+          <div id="v-daftar">
+            <div class="flex flex-wrap gap-2 items-center mb-4">
+              <input id="inp-cari" type="search" placeholder="Cari nama atau No. Peserta" class="px-3 py-2 border border-gray-300 rounded-lg w-full sm:w-64">
+              <select id="sel-kelas" class="px-3 py-2 border border-gray-300 rounded-lg"><option value="">Semua kelas</option></select>
+              <div class="flex-1"></div>
+              <button id="btn-templat" class="px-3 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"><i class="fa-solid fa-file-arrow-down mr-1"></i>Unduh templat</button>
+              <button id="btn-impor" class="px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium"><i class="fa-solid fa-file-arrow-up mr-1"></i>Unggah Excel</button>
+              <input id="file-excel" type="file" accept=".xlsx,.xls,.csv" class="hidden">
+            </div>
+            <div class="flex flex-wrap gap-2 mb-3">
+              <button id="btn-reset-terpilih" class="px-3 py-1.5 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 text-sm" disabled><i class="fa-solid fa-key mr-1"></i><span>Atur ulang kata sandi (0)</span></button>
+              <button id="btn-hapus-terpilih" class="px-3 py-1.5 bg-white border border-red-300 text-red-700 rounded-lg hover:bg-red-50 text-sm" disabled><i class="fa-solid fa-trash mr-1"></i><span>Hapus (0)</span></button>
+            </div>
+            <div class="bg-white rounded-xl border overflow-x-auto">
+              <table class="w-full text-sm text-left">
+                <thead class="bg-gray-50 text-gray-600 text-xs uppercase">
+                  <tr>
+                    <th class="p-2 w-8"><input type="checkbox" id="cek-semua"></th>
+                    <th class="p-2">No. Peserta</th><th class="p-2">NISN</th><th class="p-2">Nama</th>
+                    <th class="p-2">Kelas</th><th class="p-2">Status</th><th class="p-2">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-siswa"></tbody>
+              </table>
+            </div>
+            <p id="info-jumlah" class="text-xs text-gray-500 mt-2"></p>
+          </div>
+
+          <!-- Pratinjau unggahan -->
+          <div id="v-pratinjau" class="hidden">
+            <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+              <h3 class="text-lg font-bold">Pratinjau unggahan: <span id="pv-berkas" class="font-normal text-gray-600"></span></h3>
+              <button id="pv-batal" class="px-3 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">Batal</button>
+            </div>
+            <div id="pv-ringkas" class="flex flex-wrap gap-2 mb-3"></div>
+            <div class="bg-white border rounded-xl p-4 mb-3 space-y-2 text-sm">
+              <label class="flex items-center gap-2"><input type="checkbox" id="opt-hanya" checked> Hanya impor kelas <strong id="lbl-kelas"></strong></label>
+              <label class="flex items-center gap-2"><input type="checkbox" id="opt-ulang"> Atur ulang kata sandi siswa yang sudah ada</label>
+            </div>
+            <div class="bg-white rounded-xl border overflow-auto max-h-[55vh]">
+              <table class="w-full text-sm text-left">
+                <thead class="bg-gray-50 text-gray-600 text-xs uppercase sticky top-0">
+                  <tr><th class="p-2">Baris</th><th class="p-2">NISN</th><th class="p-2">Nama</th><th class="p-2">Kelas</th><th class="p-2">Keterangan</th></tr>
+                </thead>
+                <tbody id="tbody-pv"></tbody>
+              </table>
+            </div>
+            <div class="mt-4 flex justify-end">
+              <button id="pv-simpan" class="px-5 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-bold" disabled>Simpan</button>
+            </div>
+          </div>
+
+          <!-- Hasil: kata sandi hanya tampil sekali -->
+          <div id="v-hasil" class="hidden">
+            <div class="bg-yellow-50 border border-yellow-300 text-yellow-900 p-4 rounded-xl mb-4 text-sm">
+              <i class="fa-solid fa-triangle-exclamation mr-1"></i>
+              <strong>Kata sandi hanya tampil sekarang.</strong> Unduh Excel atau cetak kartu sebelum menutup halaman ini.
+              Setelah ditutup, kata sandi tidak bisa dilihat lagi oleh siapa pun. Bila hilang, gunakan "Atur ulang kata sandi".
+            </div>
+            <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+              <h3 class="text-lg font-bold" id="hs-judul">Hasil</h3>
+              <div class="flex flex-wrap gap-2">
+                <button id="hs-unduh" class="px-3 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"><i class="fa-solid fa-file-excel mr-1"></i>Unduh Excel</button>
+                <button id="hs-cetak" class="px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium"><i class="fa-solid fa-print mr-1"></i>Cetak kartu terpilih</button>
+                <button id="hs-selesai" class="px-3 py-2 bg-gray-800 hover:bg-black text-white rounded-lg text-sm">Selesai</button>
+              </div>
+            </div>
+            <p id="hs-ringkas" class="text-sm text-gray-600 mb-2"></p>
+            <div id="hs-galat" class="hidden bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg p-3 mb-3"></div>
+            <div class="bg-white rounded-xl border overflow-auto max-h-[60vh]">
+              <table class="w-full text-sm text-left">
+                <thead class="bg-gray-50 text-gray-600 text-xs uppercase sticky top-0">
+                  <tr>
+                    <th class="p-2 w-8"><input type="checkbox" id="hs-cek-semua" checked></th>
+                    <th class="p-2">No. Peserta</th><th class="p-2">Nama</th><th class="p-2">Kelas</th>
+                    <th class="p-2">Kata Sandi</th><th class="p-2">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-hs"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Area cetak kartu -->
+  <div id="area-cetak"></div>
+
+  <!-- Dialog konfirmasi -->
+  <div id="modal-tanya" data-modal class="fixed inset-0 bg-black/60 z-[80] hidden flex items-center justify-center p-4">
+    <div class="bg-white p-6 rounded-2xl max-w-sm w-full text-center shadow-2xl">
+      <h3 id="tanya-judul" class="text-lg font-bold text-gray-800 mb-2"></h3>
+      <p id="tanya-teks" class="text-gray-600 mb-5 text-sm"></p>
+      <div class="flex gap-3">
+        <button id="tanya-batal" class="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 font-medium py-2.5 rounded-lg">Batal</button>
+        <button id="tanya-ya" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-lg">Ya</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="staf-umum.js"></script>
+  <script src="siswa-util.js"></script>
+  <script>
+  (function () {
+    'use strict';
+
+    var sesi = NC.wajibMasuk(['admin']);
+    if (!sesi) return;
+
+    var CFG = NC.CFG;
+    var U = window.SiswaUtil;
+    var esc = NC.esc;
+    function $(id) { return document.getElementById(id); }
+
+    var S = { siswa: [], info: {}, pilih: {}, impor: null, hasil: [], belumEkspor: false };
+    var tanyaResolve = null;
+
+    // ============================================================
+    // TAJUK DAN MENU
+    // ============================================================
+    document.title = 'Dashboard Admin - ' + (CFG.NAMA_APLIKASI || 'Nenamka CALAKAN');
+    $('h-judul').textContent = CFG.NAMA_APLIKASI || 'Nenamka CALAKAN';
+    $('h-kelas').textContent = CFG.NAMA_KELAS ? 'Kelas ' + CFG.NAMA_KELAS : '';
+    $('h-nama').textContent = (sesi.profil && sesi.profil.nama) || 'Admin';
+    $('lbl-kelas').textContent = CFG.NAMA_KELAS || '';
+    $('st-kelas').textContent = CFG.NAMA_KELAS || '-';
+    $('btn-keluar').addEventListener('click', function () {
+      if (S.belumEkspor && S.hasil.some(function (h) { return h.sandi; })) {
+        tanya('Keluar sekarang?', 'Kata sandi baru belum diunduh atau dicetak dan tidak bisa dilihat lagi setelah keluar.', 'Ya, keluar').then(function (ya) { if (ya) NC.keluar(); });
+      } else {
+        NC.keluar();
+      }
+    });
+
+    function tampilSeksi(nama) {
+      ['beranda', 'siswa'].forEach(function (n) { $('sec-' + n).classList.toggle('hidden', n !== nama); });
+      Array.prototype.forEach.call(document.querySelectorAll('.nav-btn'), function (b) {
+        var aktif = b.getAttribute('data-sec') === nama;
+        b.classList.toggle('bg-blue-100', aktif);
+        b.classList.toggle('text-blue-900', aktif);
+        b.classList.toggle('font-semibold', aktif);
+      });
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('.nav-btn'), function (b) {
+      b.addEventListener('click', function () { tampilSeksi(b.getAttribute('data-sec')); });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.nav-segera'), function (b) {
+      b.addEventListener('click', function () { NC.toast('Menu ini tersedia pada tahap berikutnya.'); });
+    });
+
+    function tampilSub(nama) {
+      ['daftar', 'pratinjau', 'hasil'].forEach(function (n) { $('v-' + n).classList.toggle('hidden', n !== nama); });
+    }
+
+    // ============================================================
+    // DIALOG KONFIRMASI
+    // ============================================================
+    function tanya(judul, teks, ya) {
+      $('tanya-judul').textContent = judul;
+      $('tanya-teks').textContent = teks;
+      $('tanya-ya').textContent = ya || 'Ya';
+      $('modal-tanya').classList.remove('hidden');
+      return new Promise(function (r) { tanyaResolve = r; });
+    }
+    function tutupTanya(nilai) {
+      $('modal-tanya').classList.add('hidden');
+      if (tanyaResolve) { var r = tanyaResolve; tanyaResolve = null; r(nilai); }
+    }
+    $('tanya-ya').addEventListener('click', function () { tutupTanya(true); });
+    $('tanya-batal').addEventListener('click', function () { tutupTanya(false); });
+
+    // ============================================================
+    // MEMUAT DAN MENAMPILKAN DAFTAR SISWA
+    // ============================================================
+    function muatSiswa(diam) {
+      if (!diam) NC.loader(true);
+      return NC.api('siswa_daftar').then(function (j) {
+        if (!j.ok) { NC.toast(j.pesan || 'Gagal memuat data siswa.', 'galat'); return; }
+        S.siswa = j.siswa;
+        S.info = j.info || {};
+        isiFilterKelas();
+        renderDaftar();
+        renderBeranda();
+      }).catch(function () {
+        NC.toast('Tidak dapat terhubung ke server.', 'galat');
+      }).then(function () { if (!diam) NC.loader(false); });
+    }
+
+    function renderBeranda() {
+      var aktif = S.siswa.filter(function (s) { return s.aktif; }).length;
+      $('st-aktif').textContent = String(aktif);
+      $('st-total').textContent = String(S.siswa.length);
+    }
+
+    function isiFilterKelas() {
+      var sel = $('sel-kelas');
+      var dipilih = sel.value;
+      var kelas = [];
+      S.siswa.forEach(function (s) { if (kelas.indexOf(s.kelas) < 0) kelas.push(s.kelas); });
+      kelas.sort();
+      var h = '<option value="">Semua kelas</option>';
+      kelas.forEach(function (k) { h += '<option value="' + esc(k) + '"' + (k === dipilih ? ' selected' : '') + '>' + esc(k) + '</option>'; });
+      sel.innerHTML = h;
+    }
+
+    function daftarTersaring() {
+      var q = $('inp-cari').value.trim().toLowerCase();
+      var k = $('sel-kelas').value;
+      return S.siswa.filter(function (s) {
+        if (k && s.kelas !== k) return false;
+        if (!q) return true;
+        return (s.nama + ' ' + s.no_peserta + ' ' + s.nisn).toLowerCase().indexOf(q) >= 0;
+      });
+    }
+
+    function renderDaftar() {
+      var d = daftarTersaring();
+      var h = '';
+      if (!d.length) h = '<tr><td colspan="7" class="p-6 text-center text-gray-400">Belum ada siswa. Unggah Excel untuk menambahkan.</td></tr>';
+      d.forEach(function (s) {
+        h += '<tr class="border-t hover:bg-gray-50">' +
+          '<td class="p-2"><input type="checkbox" class="cek-baris" data-id="' + esc(s.id) + '"' + (S.pilih[s.id] ? ' checked' : '') + '></td>' +
+          '<td class="p-2 font-mono">' + esc(s.no_peserta || '-') + '</td>' +
+          '<td class="p-2 font-mono">' + esc(s.nisn) + '</td>' +
+          '<td class="p-2">' + esc(s.nama) + '</td>' +
+          '<td class="p-2">' + esc(s.kelas) + '</td>' +
+          '<td class="p-2">' + (s.aktif
+            ? '<span class="px-2 py-0.5 rounded-full bg-green-100 text-green-700 text-xs">Aktif</span>'
+            : '<span class="px-2 py-0.5 rounded-full bg-gray-200 text-gray-600 text-xs">Nonaktif</span>') + '</td>' +
+          '<td class="p-2 whitespace-nowrap">' +
+            '<button class="px-2 py-1 text-blue-700 hover:bg-blue-50 rounded" data-aksi="reset" data-id="' + esc(s.id) + '" title="Atur ulang kata sandi"><i class="fa-solid fa-key"></i></button>' +
+            '<button class="px-2 py-1 text-gray-700 hover:bg-gray-100 rounded" data-aksi="aktif" data-id="' + esc(s.id) + '" title="' + (s.aktif ? 'Nonaktifkan' : 'Aktifkan') + '"><i class="fa-solid ' + (s.aktif ? 'fa-user-slash' : 'fa-user-check') + '"></i></button>' +
+            '<button class="px-2 py-1 text-red-700 hover:bg-red-50 rounded" data-aksi="hapus" data-id="' + esc(s.id) + '" title="' + (s.ada_sesi ? 'Sudah punya riwayat ujian, nonaktifkan saja' : 'Hapus') + '"' + (s.ada_sesi ? ' disabled' : '') + '><i class="fa-solid fa-trash"></i></button>' +
+          '</td></tr>';
+      });
+      $('tbody-siswa').innerHTML = h;
+      $('info-jumlah').textContent = d.length + ' dari ' + S.siswa.length + ' siswa';
+      perbaruiTombolPilih();
+    }
+
+    function idTerpilih() {
+      return Object.keys(S.pilih).filter(function (id) { return S.pilih[id]; });
+    }
+    function perbaruiTombolPilih() {
+      var n = idTerpilih().length;
+      $('btn-reset-terpilih').querySelector('span').textContent = 'Atur ulang kata sandi (' + n + ')';
+      $('btn-hapus-terpilih').querySelector('span').textContent = 'Hapus (' + n + ')';
+      $('btn-reset-terpilih').disabled = n === 0;
+      $('btn-hapus-terpilih').disabled = n === 0;
+    }
+
+    $('inp-cari').addEventListener('input', renderDaftar);
+    $('sel-kelas').addEventListener('change', renderDaftar);
+    $('cek-semua').addEventListener('change', function (e) {
+      daftarTersaring().forEach(function (s) { S.pilih[s.id] = e.target.checked; });
+      renderDaftar();
+    });
+    $('tbody-siswa').addEventListener('change', function (e) {
+      if (e.target.classList.contains('cek-baris')) {
+        S.pilih[e.target.getAttribute('data-id')] = e.target.checked;
+        perbaruiTombolPilih();
+      }
+    });
+    $('tbody-siswa').addEventListener('click', function (e) {
+      var btn = e.target.closest('button[data-aksi]');
+      if (!btn || btn.disabled) return;
+      var id = btn.getAttribute('data-id');
+      var aksi = btn.getAttribute('data-aksi');
+      if (aksi === 'reset') aturUlang([id]);
+      else if (aksi === 'aktif') ubahAktif(id);
+      else if (aksi === 'hapus') hapus([id]);
+    });
+    $('btn-reset-terpilih').addEventListener('click', function () { aturUlang(idTerpilih()); });
+    $('btn-hapus-terpilih').addEventListener('click', function () { hapus(idTerpilih()); });
+
+    // ============================================================
+    // ATUR ULANG, AKTIF, HAPUS
+    // ============================================================
+    function aturUlang(ids) {
+      if (!ids.length) return;
+      tanya('Atur ulang kata sandi?',
+        'Kata sandi lama ' + ids.length + ' siswa langsung tidak berlaku. Kata sandi baru hanya tampil sekali setelah ini.',
+        'Ya, atur ulang').then(function (ya) {
+        if (!ya) return;
+        NC.loader(true, 'Membuat kata sandi baru...');
+        NC.api('siswa_atur_ulang', { ids: ids }).then(function (j) {
+          if (!j.ok) { NC.toast(j.pesan || 'Gagal mengatur ulang.', 'galat'); return; }
+          S.hasil = j.hasil;
+          S.pilih = {};
+          tampilHasil('Kata sandi baru', j.hasil.length + ' siswa diatur ulang.', []);
+          muatSiswa(true);
+        }).catch(function () {
+          NC.toast('Tidak dapat terhubung ke server.', 'galat');
+        }).then(function () { NC.loader(false); });
+      });
+    }
+
+    function ubahAktif(id) {
+      var s = S.siswa.filter(function (x) { return x.id === id; })[0];
+      if (!s) return;
+      NC.api('siswa_aktif', { id: id, aktif: !s.aktif }).then(function (j) {
+        if (!j.ok) { NC.toast(j.pesan || 'Gagal mengubah status.', 'galat'); return; }
+        s.aktif = j.aktif;
+        renderDaftar();
+        renderBeranda();
+        NC.toast(s.nama + (s.aktif ? ' diaktifkan.' : ' dinonaktifkan.'));
+      }).catch(function () { NC.toast('Tidak dapat terhubung ke server.', 'galat'); });
+    }
+
+    function hapus(ids) {
+      if (!ids.length) return;
+      tanya('Hapus siswa?', ids.length + ' siswa akan dihapus permanen. Siswa yang sudah punya riwayat ujian tidak ikut dihapus (nonaktifkan saja).', 'Ya, hapus').then(function (ya) {
+        if (!ya) return;
+        NC.loader(true);
+        NC.api('siswa_hapus', { ids: ids }).then(function (j) {
+          if (!j.ok) { NC.toast(j.pesan || 'Gagal menghapus.', 'galat'); return; }
+          S.pilih = {};
+          NC.toast(j.dihapus + ' siswa dihapus.' + (j.dilewati.length ? ' ' + j.dilewati.length + ' dilewati karena sudah punya riwayat ujian.' : ''));
+          muatSiswa(true);
+        }).catch(function () {
+          NC.toast('Tidak dapat terhubung ke server.', 'galat');
+        }).then(function () { NC.loader(false); });
+      });
+    }
+
+    // ============================================================
+    // UNGGAH EXCEL DAN PRATINJAU
+    // ============================================================
+    function butuhExcel() {
+      if (window.XLSX) return true;
+      NC.toast('Pustaka Excel belum termuat. Periksa koneksi internet lalu muat ulang halaman.', 'galat');
+      return false;
+    }
+
+    function tanggalIni() {
+      var d = new Date();
+      function p(n) { return n < 10 ? '0' + n : String(n); }
+      return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+    }
+
+    $('btn-templat').addEventListener('click', function () {
+      if (!butuhExcel()) return;
+      var ws = XLSX.utils.aoa_to_sheet([
+        ['NISN', 'Kelas', 'Nama'],
+        ['0051234567', CFG.NAMA_KELAS || '9A', 'CONTOH NAMA SISWA']
+      ]);
+      ws['!cols'] = [{ wch: 14 }, { wch: 8 }, { wch: 36 }];
+      var pet = XLSX.utils.aoa_to_sheet([
+        ['Petunjuk pengisian'],
+        ['1. Isi kolom NISN (10 digit), Kelas (misalnya 9A), dan Nama mulai baris ke-2. Hapus baris contoh.'],
+        ['2. Format kolom NISN sebagai Teks agar angka nol di depan tidak hilang.'],
+        ['3. No. Peserta dibuat otomatis oleh sistem: huruf P + NISN.'],
+        ['4. Satu berkas boleh berisi semua kelas 9. Setiap aplikasi hanya mengimpor kelasnya sendiri.']
+      ]);
+      pet['!cols'] = [{ wch: 100 }];
+      var wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Siswa');
+      XLSX.utils.book_append_sheet(wb, pet, 'Petunjuk');
+      XLSX.writeFile(wb, 'Templat_Siswa.xlsx');
+    });
+
+    $('btn-impor').addEventListener('click', function () { $('file-excel').click(); });
+
+    $('file-excel').addEventListener('change', function (e) {
+      var f = e.target.files && e.target.files[0];
+      if (!f) return;
+      if (!butuhExcel()) { e.target.value = ''; return; }
+      var rd = new FileReader();
+      rd.onload = function () {
+        try {
+          var wb = XLSX.read(new Uint8Array(rd.result), { type: 'array' });
+          var ws = wb.Sheets[wb.SheetNames[0]];
+          var aoa = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '' });
+          var pm = U.petakanBaris(aoa);
+          if (pm.galat) { NC.toast(pm.galat, 'galat'); return; }
+          if (!pm.baris.length) { NC.toast('Tidak ada baris siswa di berkas.', 'galat'); return; }
+          S.impor = { berkas: f.name, baris: pm.baris, v: [] };
+          $('opt-hanya').checked = true;
+          $('opt-ulang').checked = false;
+          renderPratinjau();
+          tampilSub('pratinjau');
+        } catch (err) {
+          NC.toast('Berkas tidak dapat dibaca. Gunakan templat Excel (.xlsx).', 'galat');
+        }
+      };
+      rd.readAsArrayBuffer(f);
+      e.target.value = '';
+    });
+
+    function hitungStatus(v) {
+      var c = { baru: 0, perbarui: 0, lewati: 0, galat: 0 };
+      v.forEach(function (x) { c[x.status]++; });
+      return c;
+    }
+
+    function renderPratinjau() {
+      var ada = {};
+      S.siswa.forEach(function (s) { ada[s.nisn] = true; });
+      var v = U.validasi(S.impor.baris, { kelasSaya: CFG.NAMA_KELAS, hanyaKelas: $('opt-hanya').checked, ada: ada });
+      S.impor.v = v;
+      var c = hitungStatus(v);
+      var ulang = $('opt-ulang').checked;
+
+      $('pv-berkas').textContent = S.impor.berkas;
+      function chip(teks, kelas) { return '<span class="px-3 py-1 rounded-full text-xs font-medium ' + kelas + '">' + teks + '</span>'; }
+      $('pv-ringkas').innerHTML =
+        chip(v.length + ' baris dibaca', 'bg-gray-200 text-gray-700') +
+        chip(c.baru + ' siswa baru', 'bg-green-100 text-green-700') +
+        chip(c.perbarui + ' diperbarui', 'bg-blue-100 text-blue-700') +
+        chip(c.lewati + ' dilewati (kelas lain)', 'bg-gray-100 text-gray-600') +
+        chip(c.galat + ' bermasalah', c.galat ? 'bg-red-100 text-red-700' : 'bg-gray-100 text-gray-600');
+
+      var h = '';
+      v.forEach(function (x) {
+        var kelas = { baru: '', perbarui: '', lewati: 'bg-gray-50 text-gray-400', galat: 'bg-red-50' }[x.status];
+        var ket = '';
+        if (x.status === 'baru') ket = '<span class="text-green-700">Siswa baru</span>';
+        else if (x.status === 'perbarui') ket = '<span class="text-blue-700">Sudah ada: nama dan kelas diperbarui' + (ulang ? ', kata sandi diatur ulang' : '') + '</span>';
+        else if (x.status === 'lewati') ket = esc(x.pesan);
+        else ket = '<span class="text-red-700 font-medium">' + esc(x.pesan) + '</span>';
+        if (x.catatan && x.status !== 'galat') ket += ' <span class="text-xs text-gray-500">(' + esc(x.catatan) + ')</span>';
+        h += '<tr class="border-t ' + kelas + '"><td class="p-2">' + x.no + '</td><td class="p-2 font-mono">' + esc(x.nisn) +
+          '</td><td class="p-2">' + esc(x.nama) + '</td><td class="p-2">' + esc(x.kelas) + '</td><td class="p-2">' + ket + '</td></tr>';
+      });
+      $('tbody-pv').innerHTML = h;
+      var n = c.baru + c.perbarui;
+      $('pv-simpan').textContent = 'Simpan ' + n + ' siswa';
+      $('pv-simpan').disabled = n === 0;
+    }
+
+    $('opt-hanya').addEventListener('change', function () { if (S.impor) renderPratinjau(); });
+    $('opt-ulang').addEventListener('change', function () { if (S.impor) renderPratinjau(); });
+    $('pv-batal').addEventListener('click', function () { S.impor = null; tampilSub('daftar'); });
+
+    $('pv-simpan').addEventListener('click', function () {
+      if (!S.impor) return;
+      var v = S.impor.v.filter(function (x) { return x.status === 'baru' || x.status === 'perbarui'; });
+      if (!v.length) return;
+      var c = hitungStatus(S.impor.v);
+      var ulang = $('opt-ulang').checked;
+      var teks = 'Baru: ' + c.baru + ', diperbarui: ' + c.perbarui + '.' +
+        (c.galat ? ' ' + c.galat + ' baris bermasalah tidak ikut disimpan.' : '') +
+        (ulang ? ' Kata sandi siswa yang sudah ada akan diatur ulang.' : '');
+      tanya('Simpan ' + v.length + ' siswa?', teks, 'Ya, simpan').then(function (ya) {
+        if (!ya) return;
+        NC.loader(true, 'Menyimpan dan membuat kata sandi...');
+        NC.api('siswa_impor', {
+          baris: v.map(function (x) { return { nisn: x.nisn, kelas: x.kelas, nama: x.nama }; }),
+          atur_ulang: ulang
+        }, 60000).then(function (j) {
+          if (!j.ok) { NC.toast(j.pesan || 'Gagal menyimpan.', 'galat'); return; }
+          S.hasil = j.hasil.filter(function (h) { return h.status !== 'galat'; });
+          var galat = j.hasil.filter(function (h) { return h.status === 'galat'; });
+          S.impor = null;
+          tampilHasil('Hasil unggahan',
+            'Baru: ' + j.ringkasan.baru + ' | Diperbarui: ' + j.ringkasan.diperbarui + (galat.length ? ' | Ditolak server: ' + galat.length : ''),
+            galat);
+          muatSiswa(true);
+        }).catch(function () {
+          NC.toast('Koneksi terputus saat menyimpan. Periksa daftar siswa sebelum mengulang.', 'galat');
+        }).then(function () { NC.loader(false); });
+      });
+    });
+
+    // ============================================================
+    // HASIL: KATA SANDI, UNDUH EXCEL, CETAK KARTU
+    // ============================================================
+    var NAMA_STATUS = { baru: 'Baru', diperbarui: 'Diperbarui', diatur_ulang: 'Diatur ulang' };
+
+    function tampilHasil(judul, ringkas, galat) {
+      $('hs-judul').textContent = judul;
+      $('hs-ringkas').textContent = ringkas;
+      var adaSandi = S.hasil.some(function (h) { return h.sandi; });
+      S.belumEkspor = adaSandi;
+
+      if (galat && galat.length) {
+        $('hs-galat').innerHTML = '<strong>Baris ditolak server:</strong><br>' + galat.map(function (g) {
+          return esc((g.nisn || '-') + ' ' + (g.nama || '') + ': ' + g.pesan);
+        }).join('<br>');
+        $('hs-galat').classList.remove('hidden');
+      } else {
+        $('hs-galat').classList.add('hidden');
+      }
+
+      var h = '';
+      S.hasil.forEach(function (x, i) {
+        h += '<tr class="border-t"><td class="p-2">' +
+          (x.sandi ? '<input type="checkbox" class="hs-cek" data-i="' + i + '" checked>' : '') + '</td>' +
+          '<td class="p-2 font-mono">' + esc(x.no_peserta) + '</td><td class="p-2">' + esc(x.nama) + '</td><td class="p-2">' + esc(x.kelas) + '</td>' +
+          '<td class="p-2">' + (x.sandi ? '<span class="font-mono font-bold text-base tracking-wider">' + esc(x.sandi) + '</span>' : '<span class="text-gray-400">tidak berubah</span>') + '</td>' +
+          '<td class="p-2">' + esc(NAMA_STATUS[x.status] || x.status) + '</td></tr>';
+      });
+      $('tbody-hs').innerHTML = h;
+      $('hs-cek-semua').checked = true;
+      $('hs-unduh').disabled = !adaSandi;
+      $('hs-cetak').disabled = !adaSandi;
+      tampilSub('hasil');
+      tampilSeksi('siswa');
+    }
+
+    $('hs-cek-semua').addEventListener('change', function (e) {
+      Array.prototype.forEach.call(document.querySelectorAll('.hs-cek'), function (c) { c.checked = e.target.checked; });
+    });
+
+    $('hs-unduh').addEventListener('click', function () {
+      var d = S.hasil.filter(function (h) { return h.sandi; });
+      if (!d.length || !butuhExcel()) return;
+      var aoa = [['No. Peserta', 'NISN', 'Nama', 'Kelas', 'Kata Sandi']].concat(
+        d.map(function (h) { return [h.no_peserta, h.nisn, h.nama, h.kelas, h.sandi]; }));
+      var ws = XLSX.utils.aoa_to_sheet(aoa);
+      ws['!cols'] = [{ wch: 14 }, { wch: 12 }, { wch: 34 }, { wch: 8 }, { wch: 12 }];
+      var wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Kartu Peserta');
+      XLSX.writeFile(wb, 'Kartu_Peserta_' + (CFG.NAMA_KELAS || 'Kelas') + '_' + tanggalIni() + '.xlsx');
+      S.belumEkspor = false;
+    });
+
+    function alamatAplikasi() {
+      return (location.host + location.pathname.replace(/[^\/]*$/, '')).replace(/\/$/, '');
+    }
+
+    $('hs-cetak').addEventListener('click', function () {
+      var daftar = [];
+      Array.prototype.forEach.call(document.querySelectorAll('.hs-cek'), function (c) {
+        if (c.checked) daftar.push(S.hasil[Number(c.getAttribute('data-i'))]);
+      });
+      if (!daftar.length) { NC.toast('Pilih minimal satu siswa untuk dicetak.', 'galat'); return; }
+      $('area-cetak').innerHTML = U.bentukKartu(daftar, S.info, alamatAplikasi());
+      S.belumEkspor = false;
+      setTimeout(function () { window.print(); }, 150);
+    });
+    window.addEventListener('afterprint', function () { $('area-cetak').innerHTML = ''; });
+
+    $('hs-selesai').addEventListener('click', function () {
+      function tutup() {
+        S.hasil = [];
+        S.belumEkspor = false;
+        $('tbody-hs').innerHTML = '';   // hapus kata sandi dari halaman
+        tampilSub('daftar');
+      }
+      if (S.belumEkspor && S.hasil.some(function (h) { return h.sandi; })) {
+        tanya('Tutup tanpa mengunduh atau mencetak?', 'Kata sandi tidak bisa dilihat lagi setelah ini. Anda masih bisa mengatur ulang kata sandi nanti.', 'Ya, tutup').then(function (ya) { if (ya) tutup(); });
+      } else {
+        tutup();
+      }
+    });
+
+    window.addEventListener('beforeunload', function (e) {
+      if (S.belumEkspor && S.hasil.some(function (h) { return h.sandi; })) { e.preventDefault(); e.returnValue = ''; }
+    });
+
+    // ============================================================
+    // AWAL
+    // ============================================================
+    tampilSeksi('beranda');
+    muatSiswa(false);
+  })();
+  </script>
+</body>
+</html>
