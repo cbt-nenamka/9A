@@ -1,5 +1,1134 @@
 <!DOCTYPE html>
 <html lang="id">
-<head><meta charset="UTF-8"><title>Nenamka CALAKAN</title></head>
-<body><h1>Nenamka CALAKAN - SMP Negeri 6 Majalengka</h1><p>Uji coba GitHub Pages berhasil.</p></body>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nenamka CALAKAN</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap">
+
+  <style>
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #f1f1f1; }
+    ::-webkit-scrollbar-thumb { background: #888; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #555; }
+
+    .wacana-box {
+      background-color: #f8fafc;
+      border-left: 4px solid #3b82f6;
+      padding: 1rem;
+      margin-bottom: 1.5rem;
+      border-radius: 0.5rem;
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+    .wacana-box img { max-width: 100%; height: auto; margin-top: 10px; border-radius: 8px; }
+    .option-card { transition: all 0.2s; }
+    .option-card:hover { transform: translateY(-2px); box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
+
+    .loader { border: 4px solid #f3f3f3; border-top: 4px solid #3498db; border-radius: 50%; width: 30px; height: 30px; animation: spin 1s linear infinite; }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+    button:disabled { cursor: not-allowed; opacity: 0.6; }
+
+    /* Teks Arab dan garis bawah bernomor */
+    .arab { font-family: 'Amiri', 'Noto Naskah Arabic', 'Traditional Arabic', serif; font-size: 1.4em; line-height: 2; direction: rtl; unicode-bidi: embed; }
+    .ul-num { display: inline-block; text-align: center; line-height: 1.2; }
+    .ul-num sub { display: block; font-size: 0.65em; vertical-align: baseline; }
+  </style>
+</head>
+<body class="bg-gray-100 font-sans antialiased text-gray-800">
+
+  <div id="app" class="min-h-screen relative">
+
+    <!-- PEMUAT -->
+    <div id="global-loader" class="fixed inset-0 bg-white/80 z-[70] flex flex-col gap-3 items-center justify-center hidden">
+      <div class="loader"></div>
+      <p id="loader-text" class="text-sm text-gray-600"></p>
+    </div>
+
+    <!-- NOTIFIKASI SINGKAT -->
+    <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-[80] bg-gray-900 text-white text-sm px-4 py-2 rounded-lg shadow-lg max-w-[90%] text-center hidden"></div>
+
+    <!-- 1. HALAMAN LOGIN -->
+    <div id="view-login" class="flex min-h-screen">
+      <div class="hidden md:flex md:w-1/2 bg-gradient-to-br from-blue-900 to-blue-700 flex-col justify-center items-center text-white p-10 relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-full h-full opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]"></div>
+        <div class="z-10 text-center">
+          <i class="fa-solid fa-graduation-cap text-6xl mb-6"></i>
+          <h1 class="text-4xl font-bold mb-4" id="left-nama">Nenamka CALAKAN</h1>
+          <p class="text-blue-100 text-lg">Platform Ujian Berbasis Komputer<br>Aman, Cepat, dan Terintegrasi.</p>
+          <div class="mt-8 bg-blue-800/50 p-6 rounded-xl backdrop-blur-sm text-left border border-blue-500/30">
+            <h3 class="font-bold border-b border-blue-400 pb-2 mb-2"><i class="fa-solid fa-circle-info mr-2"></i>Persiapan Ujian</h3>
+            <ul class="list-disc pl-5 space-y-2 text-sm">
+              <li>Pastikan koneksi internet stabil.</li>
+              <li>Dilarang membuka tab lain (Anti-Cheat aktif).</li>
+              <li>Gunakan browser Google Chrome terbaru.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="w-full md:w-1/2 bg-white flex flex-col relative">
+        <div class="absolute top-0 left-0 w-full h-2 bg-blue-900"></div>
+        <div class="flex-1 flex flex-col justify-center px-8 sm:px-16">
+          <div class="mb-8">
+            <div class="flex items-center gap-3 mb-2">
+              <div class="w-10 h-10 bg-blue-900 rounded-lg flex items-center justify-center text-white text-lg">
+                <i class="fa-solid fa-school"></i>
+              </div>
+              <h2 class="text-2xl font-bold text-gray-800" id="login-sekolah">SMP Negeri 6 Majalengka</h2>
+            </div>
+            <p class="text-gray-500">Silakan login untuk memulai ujian.</p>
+            <span id="login-kelas" class="inline-block mt-2 text-xs font-semibold px-2 py-1 rounded-full bg-blue-100 text-blue-700"></span>
+          </div>
+
+          <form id="login-form" class="space-y-6" autocomplete="off">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1" for="inp-nis">NIS</label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400"><i class="fa-solid fa-user"></i></span>
+                <input type="text" id="inp-nis" inputmode="text" class="pl-10 w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" placeholder="Nomor Induk Siswa" required>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1" for="inp-sandi">Kata sandi</label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400"><i class="fa-solid fa-key"></i></span>
+                <input type="password" id="inp-sandi" class="pl-10 w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" placeholder="********" required>
+              </div>
+            </div>
+
+            <div id="login-error" class="hidden p-3 bg-red-100 text-red-700 text-sm rounded-lg flex items-center gap-2">
+              <i class="fa-solid fa-circle-exclamation"></i> <span id="login-error-msg"></span>
+            </div>
+
+            <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-full shadow-lg transform active:scale-95 transition duration-200">
+              LOGIN <i class="fa-solid fa-arrow-right ml-2"></i>
+            </button>
+          </form>
+
+          <div class="mt-8 text-center text-xs text-gray-400" id="login-footer">
+            &copy; 2026 Nenamka CALAKAN v1.0
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. HALAMAN KONFIRMASI -->
+    <div id="view-confirm" class="hidden min-h-screen bg-gray-50 flex flex-col">
+      <header class="bg-blue-900 text-white p-4 shadow-md flex justify-between items-center">
+        <div class="font-bold text-lg"><i class="fa-solid fa-school mr-2"></i><span id="conf-judul">Nenamka CALAKAN</span></div>
+        <div class="flex items-center gap-3">
+          <div class="flex items-center gap-2 bg-blue-800 px-3 py-1 rounded-full text-sm">
+            <i class="fa-solid fa-user-circle"></i> <span id="confirm-nama">Nama Peserta</span>
+          </div>
+          <button id="btn-keluar" class="text-blue-100 hover:text-white text-sm" title="Keluar"><i class="fa-solid fa-right-from-bracket"></i></button>
+        </div>
+      </header>
+
+      <main class="flex-1 flex items-center justify-center p-4">
+        <!-- Belum ada ujian -->
+        <div id="conf-kosong" class="hidden bg-white rounded-2xl shadow-xl w-full max-w-xl overflow-hidden text-center">
+          <div class="p-10">
+            <div class="w-20 h-20 bg-blue-50 rounded-full flex items-center justify-center mx-auto mb-4">
+              <i class="fa-regular fa-clock text-4xl text-blue-600"></i>
+            </div>
+            <h2 class="text-xl font-bold text-blue-900 mb-2">Belum ada ujian yang tersedia</h2>
+            <p class="text-gray-500 mb-6">Halaman ini diperiksa otomatis setiap 30 detik. Ujian akan muncul sebelum waktunya dimulai.</p>
+            <button id="btn-muat-ulang" class="bg-blue-600 hover:bg-blue-700 text-white font-medium px-6 py-2 rounded-lg">
+              <i class="fa-solid fa-rotate mr-2"></i>Periksa sekarang
+            </button>
+          </div>
+        </div>
+
+        <!-- Ada ujian -->
+        <div id="conf-card" class="hidden bg-white rounded-2xl shadow-xl w-full max-w-2xl overflow-hidden">
+          <div class="bg-blue-50 p-6 border-b border-blue-100 text-center">
+            <h2 class="text-2xl font-bold text-blue-900">Konfirmasi Data Ujian</h2>
+            <p class="text-blue-600">Periksa data Anda sebelum memulai.</p>
+          </div>
+          <div class="p-8 space-y-4">
+            <div id="sel-ujian-wrap" class="hidden">
+              <label class="text-xs font-bold text-gray-500 uppercase" for="sel-ujian">Pilih ujian</label>
+              <select id="sel-ujian" class="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg"></select>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div class="space-y-1">
+                <label class="text-xs font-bold text-gray-500 uppercase">Nama Lengkap</label>
+                <div class="text-lg font-medium text-gray-800 border-b border-gray-200 pb-1" id="conf-nama">-</div>
+              </div>
+              <div class="space-y-1">
+                <label class="text-xs font-bold text-gray-500 uppercase">Kelas</label>
+                <div class="text-lg font-medium text-gray-800 border-b border-gray-200 pb-1" id="conf-kelas">-</div>
+              </div>
+              <div class="space-y-1">
+                <label class="text-xs font-bold text-gray-500 uppercase">Mata Ujian</label>
+                <div class="text-lg font-medium text-gray-800 border-b border-gray-200 pb-1" id="conf-mapel">-</div>
+              </div>
+              <div class="space-y-1">
+                <label class="text-xs font-bold text-gray-500 uppercase">Durasi</label>
+                <div class="text-lg font-medium text-gray-800 border-b border-gray-200 pb-1" id="conf-durasi">-</div>
+              </div>
+            </div>
+
+            <div id="token-wrap" class="hidden">
+              <label class="text-xs font-bold text-gray-500 uppercase" for="inp-token">Token ujian</label>
+              <input id="inp-token" type="text" autocomplete="off" autocapitalize="characters" class="w-full mt-1 px-4 py-3 border border-gray-300 rounded-lg text-lg tracking-widest uppercase focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Masukkan token dari pengawas">
+            </div>
+
+            <div class="mt-6 p-4 bg-yellow-50 border border-yellow-200 rounded-lg text-sm text-yellow-800">
+              <i class="fa-solid fa-triangle-exclamation mr-1"></i> <strong>Peringatan:</strong> Ujian ini menggunakan mode layar penuh. Dilarang berpindah tab atau aplikasi. Pelanggaran akan tercatat otomatis.
+            </div>
+
+            <div id="conf-galat" class="hidden p-3 bg-red-100 text-red-700 text-sm rounded-lg"></div>
+            <p id="conf-hitung" class="hidden text-center text-blue-800 font-medium"></p>
+
+            <button id="btn-start-exam" class="w-full mt-4 bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-xl shadow-lg transition text-lg">
+              MULAI TES SEKARANG
+            </button>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- 3. HALAMAN UJIAN -->
+    <div id="view-exam" class="hidden min-h-screen bg-gray-100 flex flex-col">
+      <div class="sticky top-0 z-30 bg-white shadow-md border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
+          <div class="flex items-center gap-4">
+            <div class="bg-blue-100 text-blue-800 px-3 py-1 rounded font-bold text-sm hidden sm:block" id="exam-user-info">User</div>
+            <button id="btn-daftar-soal" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-2 rounded-lg text-sm font-medium border border-gray-300">
+              <i class="fa-solid fa-th-large mr-1"></i> Daftar Soal
+            </button>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <span id="status-simpan" class="text-xs text-gray-400 hidden sm:inline-flex items-center gap-1"></span>
+            <div class="bg-blue-900 text-white px-4 py-2 rounded-lg font-mono text-xl font-bold shadow-inner" id="timer-display">
+              00:00:00
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <main class="flex-1 max-w-5xl mx-auto w-full p-4 pb-24">
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden min-h-[500px]">
+          <div class="bg-gray-50 px-6 py-4 border-b border-gray-200 flex justify-between items-center flex-wrap gap-2">
+            <div class="flex items-center gap-3">
+              <h3 class="text-lg font-bold text-gray-700">Soal No. <span id="q-number">1</span></h3>
+              <span id="q-section-badge" class="hidden text-xs font-semibold px-2 py-1 rounded-full bg-blue-100 text-blue-700"></span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs text-gray-400 font-medium hidden sm:inline">Ukuran Teks:</span>
+              <button id="btn-font-minus" title="Perkecil teks" class="w-8 h-8 rounded border bg-white hover:bg-gray-100 text-xs font-bold shadow-sm">A-</button>
+              <button id="btn-font-reset" title="Reset teks" class="w-8 h-8 rounded border bg-white hover:bg-gray-100 text-xs font-bold shadow-sm">A</button>
+              <button id="btn-font-plus" title="Perbesar teks" class="w-8 h-8 rounded border bg-white hover:bg-gray-100 text-xs font-bold shadow-sm">A+</button>
+            </div>
+          </div>
+
+          <div class="p-6 md:p-8" id="q-content-area" style="font-size: 1rem;"></div>
+        </div>
+      </main>
+
+      <footer class="fixed bottom-0 left-0 w-full bg-white border-t border-gray-200 p-4 z-30 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)]">
+        <div class="max-w-5xl mx-auto flex justify-between items-center gap-2">
+          <button id="btn-prev" class="bg-gray-500 hover:bg-gray-600 text-white px-4 sm:px-6 py-2 rounded-lg font-medium transition disabled:opacity-50">
+            <i class="fa-solid fa-chevron-left sm:mr-2"></i><span class="hidden sm:inline"> Sebelumnya</span>
+          </button>
+
+          <div class="flex gap-2">
+            <label class="flex items-center gap-2 cursor-pointer bg-yellow-100 hover:bg-yellow-200 px-3 sm:px-4 py-2 rounded-lg text-yellow-800 border border-yellow-300 transition select-none">
+              <input type="checkbox" id="chk-ragu" class="w-4 h-4 text-yellow-600 rounded border-gray-300 focus:ring-yellow-500">
+              <span class="font-medium">Ragu-ragu</span>
+            </label>
+            <button id="btn-finish" class="hidden bg-green-600 hover:bg-green-700 disabled:bg-gray-400 text-white px-4 sm:px-6 py-2 rounded-lg font-bold transition shadow-lg relative group">
+              <span>Kirim Jawaban <i class="fa-solid fa-paper-plane ml-2"></i></span>
+              <span id="finish-tooltip" class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 bg-black text-white text-xs rounded py-1 px-2 hidden group-disabled:block text-center"></span>
+            </button>
+          </div>
+
+          <button id="btn-next" class="bg-blue-600 hover:bg-blue-700 text-white px-4 sm:px-6 py-2 rounded-lg font-medium transition">
+            <span class="hidden sm:inline">Berikutnya </span><i class="fa-solid fa-chevron-right sm:ml-2"></i>
+          </button>
+        </div>
+      </footer>
+    </div>
+
+    <!-- 4. HALAMAN SELESAI -->
+    <div id="view-selesai" class="hidden min-h-screen bg-gray-50 flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg p-10 text-center">
+        <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+          <i class="fa-solid fa-circle-check text-5xl text-green-600"></i>
+        </div>
+        <h2 class="text-2xl font-bold text-gray-800 mb-2">Ujian Selesai</h2>
+        <p id="selesai-pesan" class="text-gray-600 mb-4">Jawaban Anda telah tersimpan.</p>
+        <div id="selesai-nilai" class="hidden bg-blue-50 border border-blue-200 rounded-xl py-4 mb-4">
+          <div class="text-xs font-bold text-blue-600 uppercase">Nilai</div>
+          <div class="text-4xl font-bold text-blue-900" id="selesai-angka">0</div>
+        </div>
+        <button id="btn-keluar-selesai" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl">KELUAR</button>
+        <p class="text-xs text-gray-400 mt-3">Halaman ini akan keluar otomatis dalam 2 menit.</p>
+      </div>
+    </div>
+
+    <!-- MODAL DAFTAR SOAL -->
+    <div id="modal-nav" class="fixed inset-0 bg-black/50 z-50 hidden flex justify-end">
+      <div class="bg-white w-full max-w-md h-full shadow-2xl p-6 flex flex-col">
+        <div class="flex justify-between items-center mb-6">
+          <h3 class="text-xl font-bold">Daftar Soal</h3>
+          <button id="close-nav" class="text-gray-500 hover:text-gray-800"><i class="fa-solid fa-times text-2xl"></i></button>
+        </div>
+        <div class="flex-1 overflow-y-auto">
+          <div id="nav-grid" class="grid grid-cols-5 gap-3"></div>
+        </div>
+        <div class="mt-6 border-t pt-4 text-xs text-gray-600 grid grid-cols-2 gap-2">
+          <div class="flex items-center gap-2"><div class="w-4 h-4 bg-white border border-gray-300"></div> Belum Dijawab</div>
+          <div class="flex items-center gap-2"><div class="w-4 h-4 bg-blue-600 text-white flex items-center justify-center text-[8px]"><i class="fa-solid fa-check"></i></div> Terjawab</div>
+          <div class="flex items-center gap-2"><div class="w-4 h-4 bg-yellow-400"></div> Ragu-ragu</div>
+          <div class="flex items-center gap-2"><div class="w-4 h-4 border-2 border-blue-600"></div> Posisi Sekarang</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL KONFIRMASI KIRIM -->
+    <div id="modal-confirm" class="fixed inset-0 bg-black/60 z-[65] hidden flex items-center justify-center p-4">
+      <div class="bg-white p-8 rounded-2xl max-w-sm w-full text-center shadow-2xl">
+        <h3 class="text-xl font-bold text-gray-800 mb-2">Kirim jawaban?</h3>
+        <p id="confirm-teks" class="text-gray-600 mb-6 text-sm"></p>
+        <div class="flex gap-3">
+          <button id="btn-confirm-batal" class="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 font-medium py-3 rounded-lg">Kembali</button>
+          <button id="btn-confirm-ya" class="flex-1 bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-lg">Ya, kirim</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL PELANGGARAN -->
+    <div id="modal-violation" class="fixed inset-0 bg-red-900/90 z-[60] hidden flex items-center justify-center backdrop-blur-sm">
+      <div class="bg-white p-8 rounded-2xl max-w-sm w-full text-center shadow-2xl">
+        <div class="w-20 h-20 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+          <i class="fa-solid fa-triangle-exclamation text-4xl text-red-600"></i>
+        </div>
+        <h2 class="text-2xl font-bold text-red-600 mb-2">PELANGGARAN TERDETEKSI!</h2>
+        <p id="violation-pesan" class="text-gray-600 mb-6">Anda terdeteksi meninggalkan halaman ujian. Aktivitas ini tercatat.</p>
+        <div class="bg-red-50 py-2 px-4 rounded-lg inline-block mb-6 border border-red-200">
+          <span class="text-red-800 font-bold">Pelanggaran ke: <span id="violation-count">1</span>/<span id="violation-batas">5</span></span>
+        </div>
+        <button id="btn-ack-violation" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded-lg transition">
+          SAYA MENGERTI
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="config.js"></script>
+  <script>
+  (function () {
+    'use strict';
+
+    var CFG = window.CONFIG || {};
+
+    // ============================================================
+    // ALAT BANTU
+    // ============================================================
+    function $(id) { return document.getElementById(id); }
+    function show(id) { $(id).classList.remove('hidden'); }
+    function hide(id) { $(id).classList.add('hidden'); }
+    function setText(id, t) { $(id).textContent = t; }
+    function setHtml(id, h) { $(id).innerHTML = h; }
+    function tunggu(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+    function pad(n) { return n < 10 ? '0' + n : String(n); }
+
+    function esc(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    /** Teks soal -> HTML aman. Mendukung [b] [i] [u] [u:1] [ar] dan baris baru; rumus $...$ dibiarkan untuk MathJax. */
+    function fmt(teks) {
+      var s = String(teks == null ? '' : teks)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      s = s.replace(/\r?\n/g, '<br>');
+      s = s.replace(/\[b\]/gi, '<strong>').replace(/\[\/b\]/gi, '</strong>');
+      s = s.replace(/\[i\]/gi, '<em>').replace(/\[\/i\]/gi, '</em>');
+      s = s.replace(/\[ar\]([\s\S]*?)\[\/ar\]/gi, '<span class="arab" dir="rtl">$1</span>');
+      s = s.replace(/\[u:([^\]\s]+)\]([\s\S]*?)\[\/u\]/gi, '<span class="ul-num"><u>$2</u><sub>$1</sub></span>');
+      s = s.replace(/\[u\]([\s\S]*?)\[\/u\]/gi, '<u>$1</u>');
+      return s;
+    }
+
+    function typeset(el, n) {
+      n = n || 0;
+      if (window.MathJax && window.MathJax.typesetPromise) {
+        window.MathJax.typesetPromise(el ? [el] : undefined).catch(function () {});
+      } else if (n < 25) {
+        setTimeout(function () { typeset(el, n + 1); }, 400);
+      }
+    }
+
+    function loader(aktif, teks) {
+      setText('loader-text', teks || '');
+      if (aktif) show('global-loader'); else hide('global-loader');
+    }
+
+    var toastId = null;
+    function toast(pesan) {
+      setText('toast', pesan);
+      show('toast');
+      clearTimeout(toastId);
+      toastId = setTimeout(function () { hide('toast'); }, 4500);
+    }
+
+    function layarPenuh() {
+      try {
+        var el = document.documentElement;
+        if (el.requestFullscreen && !document.fullscreenElement) el.requestFullscreen().catch(function () {});
+      } catch (e) { /* tidak didukung perangkat */ }
+    }
+    function keluarLayarPenuh() {
+      try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen(); } catch (e) {}
+    }
+
+    // ============================================================
+    // STATUS APLIKASI
+    // ============================================================
+    var S = {
+      token: null, profil: null,
+      offset: 0,                       // selisih jam server dan jam perangkat (ms)
+      ujian: [], terpilih: 0,
+      paket: null, soal: [], idx: 0,
+      jawaban: {}, kotor: {},
+      waktuMulai: 0, batasMs: 0, kirimAktifMs: 0,
+      pelanggaran: 0, batasPelanggaran: 5, pelanggaranTerakhir: 0,
+      aktif: false, mengirim: false, sedangSinkron: false, gagalBeruntun: 0,
+      timerId: null, syncId: null, pollId: null, hitungId: null, simpanLokalId: null, antiPasang: false
+    };
+    function sekarang() { return Date.now() + S.offset; }
+
+    // ============================================================
+    // KOMUNIKASI DENGAN SERVER (GAS)
+    // ============================================================
+    function api(aksi, data, batasWaktuMs) {
+      var ctl = new AbortController();
+      var t = setTimeout(function () { ctl.abort(); }, batasWaktuMs || 25000);
+      return fetch(CFG.URL_GAS, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },   // menghindari preflight CORS
+        body: JSON.stringify({ aksi: aksi, data: data || null, token: S.token }),
+        signal: ctl.signal
+      }).then(function (res) { return res.json(); })
+        .then(function (j) {
+          if (j && typeof j.server_ms === 'number') S.offset = j.server_ms - Date.now();
+          return j;
+        })
+        .then(function (j) { clearTimeout(t); return j; }, function (e) { clearTimeout(t); throw e; });
+    }
+
+    // ============================================================
+    // LOGIN DAN SESI
+    // ============================================================
+    function tampilError(pesan) {
+      setText('login-error-msg', pesan);
+      show('login-error');
+    }
+
+    function simpanSesi() {
+      try { sessionStorage.setItem('nc_sesi', JSON.stringify({ token: S.token, profil: S.profil })); } catch (e) {}
+    }
+    function hapusSesi() {
+      try { sessionStorage.removeItem('nc_sesi'); } catch (e) {}
+      S.token = null; S.profil = null;
+    }
+
+    $('login-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      hide('login-error');
+      if (!CFG.URL_GAS || String(CFG.URL_GAS).indexOf('GANTI') === 0) {
+        tampilError('Alamat server belum diatur (config.js).');
+        return;
+      }
+      S.token = null;
+      loader(true);
+      api('login', { jenis: 'siswa', id: $('inp-nis').value.trim(), sandi: $('inp-sandi').value })
+        .then(function (j) {
+          if (!j.ok) { loader(false); tampilError(j.pesan || 'Login gagal.'); return null; }
+          S.token = j.token; S.profil = j.profil;
+          simpanSesi();
+          $('inp-sandi').value = '';
+          return masukKonfirmasi();
+        })
+        .catch(function () { tampilError('Tidak dapat terhubung ke server. Periksa koneksi internet Anda.'); })
+        .then(function () { loader(false); });
+    });
+
+    function pulihkanSesi() {
+      var raw = null;
+      try { raw = sessionStorage.getItem('nc_sesi'); } catch (e) {}
+      if (!raw) return;
+      try {
+        var d = JSON.parse(raw);
+        S.token = d.token; S.profil = d.profil;
+      } catch (e) { hapusSesi(); return; }
+      loader(true);
+      masukKonfirmasi()
+        .catch(function () { hapusSesi(); })
+        .then(function () { loader(false); });
+    }
+
+    function keluar() {
+      hapusSesi();
+      location.reload();
+    }
+    $('btn-keluar').addEventListener('click', keluar);
+    $('btn-keluar-selesai').addEventListener('click', keluar);
+
+    // ============================================================
+    // HALAMAN KONFIRMASI DAN RUANG TUNGGU
+    // ============================================================
+    function muatDaftar() {
+      return api('ujian_tersedia').then(function (j) {
+        if (!j.ok) return j;
+        S.ujian = j.ujian || [];
+        S.profil.nama = j.siswa.nama;
+        S.profil.kelas = j.siswa.kelas;
+        return j;
+      });
+    }
+
+    function masukKonfirmasi() {
+      return muatDaftar().then(function (j) {
+        if (!j.ok) {
+          hapusSesi();
+          show('view-login'); hide('view-confirm');
+          tampilError(j.pesan || 'Sesi berakhir. Silakan login lagi.');
+          return;
+        }
+        hide('view-login'); hide('view-exam'); hide('view-selesai');
+        show('view-confirm');
+        setText('confirm-nama', S.profil.nama);
+        setText('conf-nama', S.profil.nama);
+        setText('conf-kelas', S.profil.kelas);
+        S.terpilih = 0;
+        gambarKonfirmasi();
+        jadwalkanPoll();
+      });
+    }
+
+    function ujianTerpilih() { return S.ujian[S.terpilih] || null; }
+
+    function gambarKonfirmasi() {
+      clearInterval(S.hitungId);
+      hide('conf-galat');
+      if (!S.ujian.length) {
+        hide('conf-card'); show('conf-kosong');
+        return;
+      }
+      hide('conf-kosong'); show('conf-card');
+
+      if (S.ujian.length > 1) {
+        var opsi = '';
+        S.ujian.forEach(function (u, i) {
+          opsi += '<option value="' + i + '"' + (i === S.terpilih ? ' selected' : '') + '>' +
+            esc(u.mapel + ' - ' + u.nama) + '</option>';
+        });
+        setHtml('sel-ujian', opsi);
+        show('sel-ujian-wrap');
+      } else {
+        hide('sel-ujian-wrap');
+      }
+
+      var u = ujianTerpilih();
+      setText('conf-mapel', u.mapel || u.nama);
+      setText('conf-durasi', u.durasi_menit + ' Menit');
+      if (u.butuh_token && u.status_siswa !== 'mengerjakan') show('token-wrap'); else hide('token-wrap');
+
+      perbaruiHitungMundur();
+      S.hitungId = setInterval(perbaruiHitungMundur, 1000);
+    }
+
+    function perbaruiHitungMundur() {
+      var u = ujianTerpilih();
+      if (!u) return;
+      var btn = $('btn-start-exam');
+      var sisa = u.mulai - sekarang();
+      if (u.status_siswa === 'mengerjakan') {
+        hide('conf-hitung');
+        btn.disabled = false;
+        btn.textContent = 'LANJUTKAN UJIAN';
+      } else if (sisa > 0) {
+        var total = Math.ceil(sisa / 1000);
+        setText('conf-hitung', 'Ujian dimulai dalam ' + pad(Math.floor(total / 60)) + ':' + pad(total % 60) + '. Mohon tunggu.');
+        show('conf-hitung');
+        btn.disabled = true;
+        btn.textContent = 'MENUNGGU WAKTU MULAI';
+      } else {
+        hide('conf-hitung');
+        btn.disabled = false;
+        btn.textContent = 'MULAI TES SEKARANG';
+      }
+    }
+
+    function jadwalkanPoll() {
+      clearTimeout(S.pollId);
+      S.pollId = setTimeout(function () {
+        if ($('view-confirm').classList.contains('hidden')) return;
+        muatDaftar().then(function (j) {
+          if (j.ok) {
+            if (S.terpilih >= S.ujian.length) S.terpilih = 0;
+            gambarKonfirmasi();
+          }
+        }).catch(function () {}).then(jadwalkanPoll);
+      }, 30000 + Math.random() * 5000);
+    }
+
+    $('btn-muat-ulang').addEventListener('click', function () {
+      loader(true);
+      muatDaftar().then(function () { gambarKonfirmasi(); })
+        .catch(function () { toast('Tidak dapat terhubung ke server.'); })
+        .then(function () { loader(false); });
+    });
+
+    $('sel-ujian').addEventListener('change', function () {
+      S.terpilih = Number($('sel-ujian').value) || 0;
+      gambarKonfirmasi();
+    });
+
+    function galatKonfirmasi(pesan) {
+      setText('conf-galat', pesan);
+      show('conf-galat');
+    }
+
+    $('btn-start-exam').addEventListener('click', function () {
+      var u = ujianTerpilih();
+      if (!u) return;
+      hide('conf-galat');
+      var token = $('inp-token').value.trim();
+      if (u.butuh_token && u.status_siswa !== 'mengerjakan' && !token) {
+        galatKonfirmasi('Masukkan token ujian dari pengawas.');
+        return;
+      }
+      layarPenuh();
+      loader(true, 'Menyiapkan soal...');
+      api('mulai_ujian', { id_paket: u.id_paket, token_ujian: token })
+        .then(function (j) {
+          if (!j.ok) {
+            keluarLayarPenuh();
+            galatKonfirmasi(j.pesan || 'Tidak dapat memulai ujian.');
+            return;
+          }
+          mulaiUjian(j);
+        })
+        .catch(function () {
+          keluarLayarPenuh();
+          galatKonfirmasi('Koneksi gagal. Periksa internet Anda lalu coba lagi.');
+        })
+        .then(function () { loader(false); });
+    });
+
+    // ============================================================
+    // PENYIMPANAN LOKAL (cadangan di perangkat)
+    // ============================================================
+    function kunciLokal() {
+      return 'nc_' + (CFG.NAMA_KELAS || '') + '_' + S.profil.id + '_' + S.paket.id_paket;
+    }
+    function simpanLokal() {
+      if (!S.paket) return;
+      try {
+        localStorage.setItem(kunciLokal(), JSON.stringify({
+          jawaban: S.jawaban, idx: S.idx, pelanggaran: S.pelanggaran, ts: Date.now()
+        }));
+      } catch (e) {}
+    }
+    function simpanLokalTunda() {
+      clearTimeout(S.simpanLokalId);
+      S.simpanLokalId = setTimeout(simpanLokal, 400);
+    }
+    function bacaLokal() {
+      try {
+        var raw = localStorage.getItem(kunciLokal());
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) { return null; }
+    }
+    function hapusLokal() {
+      try { localStorage.removeItem(kunciLokal()); } catch (e) {}
+    }
+
+    // ============================================================
+    // MEMULAI UJIAN
+    // ============================================================
+    function mulaiUjian(j) {
+      clearInterval(S.hitungId);
+      clearTimeout(S.pollId);
+
+      S.paket = j.paket;
+      S.soal = j.soal;
+      S.waktuMulai = j.waktu_mulai;
+      S.batasMs = j.batas_ms;
+      S.kirimAktifMs = j.kirim_aktif_ms;
+      S.batasPelanggaran = (j.paket && j.paket.batas_pelanggaran) || 5;
+      S.pelanggaran = j.jumlah_pindah_tab || 0;
+      S.jawaban = {};
+      S.kotor = {};
+      S.idx = 0;
+      S.mengirim = false;
+      S.gagalBeruntun = 0;
+
+      Object.keys(j.jawaban || {}).forEach(function (id) { S.jawaban[id] = j.jawaban[id]; });
+
+      // Cadangan lokal: dipakai bila lebih baru dari server (mis. koneksi sempat putus)
+      var lokal = bacaLokal();
+      if (lokal && lokal.jawaban) {
+        var ada = {};
+        S.soal.forEach(function (q) { ada[q.id] = true; });
+        Object.keys(lokal.jawaban).forEach(function (id) {
+          if (!ada[id]) return;
+          if (JSON.stringify(lokal.jawaban[id]) !== JSON.stringify(S.jawaban[id])) {
+            S.jawaban[id] = lokal.jawaban[id];
+            S.kotor[id] = true;
+          }
+        });
+        if (typeof lokal.idx === 'number' && lokal.idx >= 0 && lokal.idx < S.soal.length) S.idx = lokal.idx;
+        S.pelanggaran = Math.max(S.pelanggaran, lokal.pelanggaran || 0);
+      }
+
+      hide('view-confirm');
+      show('view-exam');
+      setText('exam-user-info', S.profil.nama + ' (' + S.profil.kelas + ')');
+      S.aktif = true;
+
+      pasangAntiCurang();
+      mulaiTimer();
+      jadwalkanSync(2000 + Math.random() * 3000);   // sinkron pertama segera (mengirim cadangan lokal bila ada)
+      renderSoal(S.idx);
+      pasangTombol();
+    }
+
+    // ============================================================
+    // PENGATUR WAKTU
+    // ============================================================
+    function mulaiTimer() {
+      clearInterval(S.timerId);
+      S.timerId = setInterval(tick, 1000);
+      tick();
+    }
+
+    function tick() {
+      var sisa = S.batasMs - sekarang();
+      if (sisa <= 0) {
+        setText('timer-display', '00:00:00');
+        clearInterval(S.timerId);
+        selesaikan(true);
+        return;
+      }
+      var total = Math.floor(sisa / 1000);
+      setText('timer-display', pad(Math.floor(total / 3600)) + ':' + pad(Math.floor((total % 3600) / 60)) + ':' + pad(total % 60));
+      $('timer-display').className = 'px-4 py-2 rounded-lg font-mono text-xl font-bold shadow-inner text-white ' +
+        (sisa < 5 * 60000 ? 'bg-red-600' : 'bg-blue-900');
+      perbaruiTombolKirim();
+    }
+
+    function perbaruiTombolKirim() {
+      var btn = $('btn-finish');
+      var menit = Math.ceil((S.kirimAktifMs - S.waktuMulai) / 60000);
+      setText('finish-tooltip', 'Tombol aktif pada menit ke-' + menit + ' pengerjaan.');
+      btn.disabled = sekarang() < S.kirimAktifMs;
+    }
+
+    // ============================================================
+    // MENAMPILKAN SOAL
+    // ============================================================
+    function ambilJ(q) { return (S.jawaban[q.id] || {}).j || ''; }
+
+    function terjawab(q) {
+      var j = ambilJ(q);
+      if (q.tipe === 'KATEGORI') {
+        var p = j.split(',');
+        for (var i = 0; i < q.opsi.length; i++) { if (!p[i] || !p[i].trim()) return false; }
+        return true;
+      }
+      return j.trim() !== '';
+    }
+
+    function setJawaban(q, j) {
+      var lama = S.jawaban[q.id] || { j: '', r: 0 };
+      S.jawaban[q.id] = { j: j, r: lama.r };      // objek baru: dipakai untuk mendeteksi perubahan saat sinkron
+      S.kotor[q.id] = true;
+      simpanLokalTunda();
+    }
+
+    function renderSoal(i) {
+      S.idx = i;
+      var q = S.soal[i];
+      var a = ambilJ(q);
+      setText('q-number', i + 1);
+
+      var badge = $('q-section-badge');
+      if (q.bab) { badge.textContent = q.bab; badge.classList.remove('hidden'); } else { badge.classList.add('hidden'); }
+
+      var h = '';
+      if (q.wacana) h += '<div class="wacana-box">' + fmt(q.wacana) + '</div>';
+      h += '<div class="mb-4 font-medium text-lg">' + fmt(q.teks) + '</div>';
+      if (q.gambar) {
+        h += '<div class="mb-4" id="kotak-gambar"><img id="img-soal" src="' + esc(q.gambar) + '" alt="Gambar soal" class="max-w-full h-auto rounded-lg border border-gray-200"></div>';
+      }
+
+      if (q.tipe === 'PG') {
+        q.opsi.forEach(function (o) {
+          h += '<label class="option-card flex items-start gap-3 p-4 border border-gray-200 rounded-lg cursor-pointer hover:bg-blue-50 hover:border-blue-300 mb-3 bg-white">' +
+            '<input type="radio" name="pg" value="' + esc(o.k) + '" class="mt-1 w-5 h-5 text-blue-600"' + (a === o.k ? ' checked' : '') + '>' +
+            '<span class="font-bold w-6">' + esc(o.k) + '.</span><div class="flex-1">' + fmt(o.t) + '</div></label>';
+        });
+      } else if (q.tipe === 'MCMA') {
+        var dipilih = a ? a.split(',') : [];
+        h += '<p class="text-sm text-gray-500 mb-2">Pilih satu atau lebih jawaban.</p>';
+        q.opsi.forEach(function (o) {
+          h += '<label class="option-card flex items-start gap-3 p-4 border border-gray-200 rounded-lg cursor-pointer hover:bg-blue-50 mb-3 bg-white">' +
+            '<input type="checkbox" name="mcma" value="' + esc(o.k) + '" class="mt-1 w-5 h-5 text-blue-600 rounded"' + (dipilih.indexOf(o.k) >= 0 ? ' checked' : '') + '>' +
+            '<span class="font-bold w-6">' + esc(o.k) + '.</span><div class="flex-1">' + fmt(o.t) + '</div></label>';
+        });
+      } else if (q.tipe === 'KATEGORI') {
+        var bagian = a.split(',');
+        var lb = q.label && q.label.length >= 2 ? q.label : ['Benar', 'Salah'];
+        h += '<div class="overflow-x-auto"><table class="w-full border-collapse border border-gray-300 text-sm">' +
+          '<tr class="bg-gray-100"><th class="border p-2 text-left">Pernyataan</th>' +
+          '<th class="border p-2 w-24">' + fmt(lb[0]) + '</th><th class="border p-2 w-24">' + fmt(lb[1]) + '</th></tr>';
+        q.opsi.forEach(function (o, n) {
+          var v = (bagian[n] || '').trim();
+          h += '<tr><td class="border p-2">' + fmt(o.t) + '</td>' +
+            '<td class="border p-2 text-center"><input type="radio" name="kat-' + n + '" data-n="' + n + '" value="' + esc(lb[0]) + '"' + (v === lb[0] ? ' checked' : '') + ' class="w-5 h-5"></td>' +
+            '<td class="border p-2 text-center"><input type="radio" name="kat-' + n + '" data-n="' + n + '" value="' + esc(lb[1]) + '"' + (v === lb[1] ? ' checked' : '') + ' class="w-5 h-5"></td></tr>';
+        });
+        h += '</table></div>';
+      } else if (q.tipe === 'URAIAN') {
+        h += '<textarea id="ans-uraian" rows="8" maxlength="3000" class="w-full p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Tulis jawaban Anda di sini...">' + esc(a) + '</textarea>' +
+          '<div class="text-xs text-gray-400 mt-1 text-right"><span id="hitung-huruf">' + a.length + '</span>/3000 karakter</div>';
+      }
+
+      var area = $('q-content-area');
+      area.innerHTML = h;
+      pasangInputSoal(q, area);
+      typeset(area);
+
+      $('chk-ragu').checked = !!(S.jawaban[q.id] && S.jawaban[q.id].r);
+      perbaruiTombolNav();
+      window.scrollTo(0, 0);
+      simpanLokalTunda();
+    }
+
+    function pasangInputSoal(q, area) {
+      var img = $('img-soal');
+      if (img) {
+        img.addEventListener('error', function () {
+          var kotak = $('kotak-gambar');
+          kotak.innerHTML = '<div class="p-4 bg-yellow-50 border border-yellow-200 rounded text-sm text-yellow-800">Gambar gagal dimuat. ' +
+            '<button type="button" id="btn-muat-gambar" class="underline font-medium">Muat ulang gambar</button></div>';
+          $('btn-muat-gambar').addEventListener('click', function () {
+            kotak.innerHTML = '<img id="img-soal" src="' + esc(q.gambar) + '&t=' + Date.now() + '" alt="Gambar soal" class="max-w-full h-auto rounded-lg border border-gray-200">';
+            pasangInputSoal(q, area);
+          });
+        });
+      }
+
+      if (q.tipe === 'PG') {
+        Array.prototype.forEach.call(area.querySelectorAll('input[name="pg"]'), function (el) {
+          el.addEventListener('change', function () { setJawaban(q, el.value); });
+        });
+      } else if (q.tipe === 'MCMA') {
+        Array.prototype.forEach.call(area.querySelectorAll('input[name="mcma"]'), function (el) {
+          el.addEventListener('change', function () {
+            var pilih = [];
+            Array.prototype.forEach.call(area.querySelectorAll('input[name="mcma"]:checked'), function (c) { pilih.push(c.value); });
+            setJawaban(q, pilih.sort().join(','));
+          });
+        });
+      } else if (q.tipe === 'KATEGORI') {
+        Array.prototype.forEach.call(area.querySelectorAll('input[type="radio"][data-n]'), function (el) {
+          el.addEventListener('change', function () {
+            var bagian = ambilJ(q).split(',');
+            while (bagian.length < q.opsi.length) bagian.push('');
+            bagian[Number(el.getAttribute('data-n'))] = el.value;
+            setJawaban(q, bagian.slice(0, q.opsi.length).join(','));
+          });
+        });
+      } else if (q.tipe === 'URAIAN') {
+        var ta = $('ans-uraian');
+        if (ta) {
+          ta.addEventListener('input', function () {
+            setText('hitung-huruf', String(ta.value.length));
+            setJawaban(q, ta.value);
+          });
+        }
+      }
+    }
+
+    $('chk-ragu').addEventListener('change', function (e) {
+      var q = S.soal[S.idx];
+      var lama = S.jawaban[q.id] || { j: '', r: 0 };
+      S.jawaban[q.id] = { j: lama.j, r: e.target.checked ? 1 : 0 };
+      S.kotor[q.id] = true;
+      simpanLokalTunda();
+    });
+
+    // ============================================================
+    // NAVIGASI
+    // ============================================================
+    function pasangTombol() {
+      $('btn-next').onclick = function () { if (S.idx < S.soal.length - 1) renderSoal(S.idx + 1); };
+      $('btn-prev').onclick = function () { if (S.idx > 0) renderSoal(S.idx - 1); };
+      $('btn-daftar-soal').onclick = bukaDaftar;
+      $('close-nav').onclick = function () { hide('modal-nav'); };
+      $('btn-finish').onclick = mintaKonfirmasiKirim;
+    }
+
+    function perbaruiTombolNav() {
+      $('btn-prev').disabled = S.idx === 0;
+      if (S.idx === S.soal.length - 1) {
+        hide('btn-next'); show('btn-finish');
+        perbaruiTombolKirim();
+      } else {
+        show('btn-next'); hide('btn-finish');
+      }
+    }
+
+    function bukaDaftar() {
+      show('modal-nav');
+      var h = '';
+      S.soal.forEach(function (q, i) {
+        var dijawab = terjawab(q);
+        var ragu = S.jawaban[q.id] && S.jawaban[q.id].r;
+        var bg = 'bg-white border-gray-300', teks = 'text-gray-700';
+        if (dijawab) { bg = 'bg-blue-600 border-blue-600'; teks = 'text-white'; }
+        if (ragu) { bg = 'bg-yellow-400 border-yellow-400'; teks = 'text-white'; }
+        var cincin = i === S.idx ? 'ring-2 ring-blue-400 ring-offset-1' : '';
+        h += '<div data-i="' + i + '" class="nav-item ' + bg + ' ' + teks + ' ' + cincin + ' border cursor-pointer rounded h-10 flex items-center justify-center font-bold shadow-sm relative">' +
+          (i + 1) + (dijawab ? '<i class="fa-solid fa-check text-[10px] absolute top-1 right-1"></i>' : '') + '</div>';
+      });
+      setHtml('nav-grid', h);
+      Array.prototype.forEach.call($('nav-grid').querySelectorAll('.nav-item'), function (el) {
+        el.addEventListener('click', function () {
+          hide('modal-nav');
+          renderSoal(Number(el.getAttribute('data-i')));
+        });
+      });
+    }
+
+    function ubahUkuranTeks(arah) {
+      var area = $('q-content-area');
+      if (arah === 0) {
+        area.style.fontSize = '1rem';
+      } else {
+        var sekarangPx = parseFloat(window.getComputedStyle(area, null).getPropertyValue('font-size'));
+        area.style.fontSize = Math.min(Math.max(sekarangPx + arah * 2, 12), 28) + 'px';
+      }
+      typeset(area);
+    }
+    $('btn-font-minus').addEventListener('click', function () { ubahUkuranTeks(-1); });
+    $('btn-font-reset').addEventListener('click', function () { ubahUkuranTeks(0); });
+    $('btn-font-plus').addEventListener('click', function () { ubahUkuranTeks(1); });
+
+    // ============================================================
+    // SINKRONISASI BERKALA KE SERVER (sekaligus detak aktif untuk pengawas)
+    // ============================================================
+    function statusSimpan(keadaan) {
+      var el = $('status-simpan');
+      var peta = {
+        menyimpan: ['text-gray-400', 'fa-solid fa-rotate fa-spin', 'Menyimpan...'],
+        tersimpan: ['text-green-600', 'fa-solid fa-cloud-arrow-up', 'Tersimpan'],
+        offline: ['text-amber-600', 'fa-solid fa-triangle-exclamation', 'Offline - jawaban aman di perangkat'],
+        gagal: ['text-red-600', 'fa-solid fa-circle-exclamation', 'Gagal menyimpan']
+      };
+      var p = peta[keadaan];
+      el.className = 'text-xs hidden sm:inline-flex items-center gap-1 ' + p[0];
+      el.innerHTML = '<i class="' + p[1] + '"></i> ' + p[2];
+    }
+
+    function jadwalkanSync(tundaMs) {
+      clearTimeout(S.syncId);
+      var ms = tundaMs != null ? tundaMs : 55000 + Math.random() * 10000;
+      S.syncId = setTimeout(sinkron, ms);
+    }
+
+    function sinkron() {
+      if (!S.aktif || S.mengirim) return;
+      if (S.sedangSinkron) { jadwalkanSync(5000); return; }
+      S.sedangSinkron = true;
+      statusSimpan('menyimpan');
+
+      var kirim = {};
+      Object.keys(S.kotor).forEach(function (id) { kirim[id] = S.jawaban[id]; });
+
+      api('simpan_jawaban', { id_paket: S.paket.id_paket, jawaban: kirim, pindah_tab: S.pelanggaran })
+        .then(function (j) {
+          if (!j.ok) { statusSimpan('gagal'); S.gagalBeruntun++; return; }
+          if (j.status === 'selesai') {
+            S.aktif = false;
+            tampilSelesai({ pesan: 'Ujian Anda telah diakhiri.' });
+            return;
+          }
+          Object.keys(kirim).forEach(function (id) {
+            if (S.jawaban[id] === kirim[id]) delete S.kotor[id];   // hanya jika tidak berubah selama pengiriman
+          });
+          S.batasMs = j.batas_ms;
+          S.kirimAktifMs = j.kirim_aktif_ms;
+          S.gagalBeruntun = 0;
+          statusSimpan('tersimpan');
+        })
+        .catch(function () { S.gagalBeruntun++; statusSimpan('offline'); })
+        .then(function () {
+          S.sedangSinkron = false;
+          if (S.aktif && !S.mengirim) {
+            jadwalkanSync(S.gagalBeruntun ? Math.min(15000 + S.gagalBeruntun * 5000, 60000) : null);
+          }
+        });
+    }
+
+    // ============================================================
+    // ANTI-CURANG
+    // ============================================================
+    function pasangAntiCurang() {
+      if (S.antiPasang) return;
+      S.antiPasang = true;
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'hidden') catatPelanggaran();
+      });
+      window.addEventListener('blur', catatPelanggaran);
+      $('btn-ack-violation').addEventListener('click', function () {
+        hide('modal-violation');
+        layarPenuh();
+      });
+      window.addEventListener('beforeunload', function (e) {
+        if (S.aktif) { e.preventDefault(); e.returnValue = ''; }
+      });
+    }
+
+    function catatPelanggaran() {
+      if (!S.aktif || S.mengirim) return;
+      if (!$('modal-violation').classList.contains('hidden')) return;
+      var kini = Date.now();
+      if (kini - S.pelanggaranTerakhir < 1500) return;
+      S.pelanggaranTerakhir = kini;
+
+      S.pelanggaran++;
+      simpanLokal();
+      setText('violation-count', String(S.pelanggaran));
+      setText('violation-batas', String(S.batasPelanggaran));
+
+      if (S.pelanggaran >= S.batasPelanggaran) {
+        setText('violation-pesan', 'Batas pelanggaran tercapai. Ujian dihentikan dan jawaban Anda dikirim otomatis.');
+        $('btn-ack-violation').classList.add('hidden');
+        show('modal-violation');
+        setTimeout(function () { selesaikan(true); }, 2500);
+      } else {
+        setText('violation-pesan', 'Anda terdeteksi meninggalkan halaman ujian. Aktivitas ini tercatat.');
+        $('btn-ack-violation').classList.remove('hidden');
+        show('modal-violation');
+        clearTimeout(S.syncId);
+        sinkron();                                // beri tahu pengawas segera
+      }
+    }
+
+    // ============================================================
+    // MENGIRIM JAWABAN
+    // ============================================================
+    function mintaKonfirmasiKirim() {
+      var belum = 0, ragu = 0;
+      S.soal.forEach(function (q) {
+        if (!terjawab(q)) belum++;
+        if (S.jawaban[q.id] && S.jawaban[q.id].r) ragu++;
+      });
+      var teks = 'Jawaban tidak dapat diubah setelah dikirim.';
+      if (belum) teks = 'Masih ada ' + belum + ' soal yang belum dijawab. ' + teks;
+      if (ragu) teks = 'Ada ' + ragu + ' soal yang ditandai ragu-ragu. ' + teks;
+      setText('confirm-teks', teks);
+      show('modal-confirm');
+    }
+    $('btn-confirm-batal').addEventListener('click', function () { hide('modal-confirm'); });
+    $('btn-confirm-ya').addEventListener('click', function () { hide('modal-confirm'); selesaikan(false); });
+
+    function selesaikan(otomatis) {
+      if (S.mengirim) return Promise.resolve();
+      S.mengirim = true;
+      clearInterval(S.timerId);
+      clearTimeout(S.syncId);
+      hide('modal-violation');
+      loader(true, 'Mengirim jawaban...');
+
+      var kirim = {};
+      Object.keys(S.jawaban).forEach(function (id) { kirim[id] = S.jawaban[id]; });
+
+      function coba(n) {
+        return api('selesai_ujian', { id_paket: S.paket.id_paket, jawaban: kirim, pindah_tab: S.pelanggaran }, 30000)
+          .then(function (j) {
+            if (j.ok) { S.aktif = false; hapusLokal(); tampilSelesai(j); return; }
+            if (otomatis && n < 8) { return tunggu(2500).then(function () { return coba(n + 1); }); }   // selisih jam kecil: coba lagi
+            gagalKirim(j.pesan || 'Gagal mengirim jawaban.');
+          }, function () {
+            if (n < 30) {
+              setText('loader-text', 'Koneksi bermasalah, mencoba lagi...');
+              return tunggu(Math.min(2000 * n, 10000)).then(function () { return coba(n + 1); });
+            }
+            gagalKirim('Tidak dapat terhubung. Jawaban tersimpan di perangkat, coba kirim lagi.');
+          });
+      }
+
+      return coba(1).then(function () { loader(false); });
+    }
+
+    function gagalKirim(pesan) {
+      S.mengirim = false;
+      toast(pesan);
+      if (S.aktif) { mulaiTimer(); jadwalkanSync(); }
+    }
+
+    // ============================================================
+    // HALAMAN SELESAI
+    // ============================================================
+    function tampilSelesai(j) {
+      S.aktif = false;
+      clearInterval(S.timerId);
+      clearTimeout(S.syncId);
+      keluarLayarPenuh();
+      hide('view-exam'); hide('view-confirm'); hide('modal-violation'); hide('modal-nav'); hide('modal-confirm');
+      show('view-selesai');
+      setText('selesai-pesan', j.pesan || 'Jawaban Anda telah tersimpan.');
+      if (j.tampil_nilai && j.nilai !== undefined && j.nilai !== '') {
+        setText('selesai-angka', String(j.nilai));
+        show('selesai-nilai');
+      } else {
+        hide('selesai-nilai');
+      }
+      setTimeout(keluar, 120000);
+    }
+
+    // ============================================================
+    // AWAL
+    // ============================================================
+    document.title = (CFG.NAMA_APLIKASI || 'Nenamka CALAKAN') + ' - ' + (CFG.SEKOLAH || '');
+    setText('left-nama', CFG.NAMA_APLIKASI || 'Nenamka CALAKAN');
+    setText('conf-judul', CFG.NAMA_APLIKASI || 'Nenamka CALAKAN');
+    setText('login-sekolah', CFG.SEKOLAH || 'SMP Negeri 6 Majalengka');
+    if (CFG.NAMA_KELAS) setText('login-kelas', 'Kelas ' + CFG.NAMA_KELAS); else hide('login-kelas');
+    setText('login-footer', '\u00A9 2026 ' + (CFG.NAMA_APLIKASI || 'Nenamka CALAKAN') + ' v1.0');
+
+    // dipakai pengujian
+    window.__nc = { fmt: fmt, esc: esc };
+
+    pulihkanSesi();
+  })();
+  </script>
+</body>
 </html>
