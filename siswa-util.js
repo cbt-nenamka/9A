@@ -109,27 +109,31 @@
 
   /**
    * HTML kartu peserta: 8 kartu per halaman A4 (2 kolom x 4 baris).
-   * daftar: [{nama, kelas, no_peserta, sandi}], info: {sekolah, nama_aplikasi, tahun_ajaran}
+   * daftar: [{nama, kelas, no_peserta, sandi}]
+   * info: {sekolah, tahun_ajaran, logo_kiri, logo_kanan}. Logo bawaan: logo-majalengka.png (kiri), logo-smpn6.png (kanan).
    */
-  function bentukKartu(daftar, info, alamat) {
+  function bentukKartu(daftar, info) {
     info = info || {};
+    var logoKiri = info.logo_kiri || 'logo-majalengka.png';
+    var logoKanan = info.logo_kanan || 'logo-smpn6.png';
     var halaman = [];
     for (var i = 0; i < daftar.length; i += 8) halaman.push(daftar.slice(i, i + 8));
-    var ta = info.tahun_ajaran ? ' &bull; TA ' + esc(info.tahun_ajaran) : '';
+    var ta = info.tahun_ajaran ? '<span>Tahun Ajaran ' + esc(info.tahun_ajaran) + '</span>' : '';
     return halaman.map(function (isi) {
       var kartu = isi.map(function (s) {
         return '<div class="kartu">' +
-          '<div class="kartu-kop"><strong>' + esc(info.sekolah || '') + '</strong>' +
-          '<span>KARTU PESERTA UJIAN</span>' +
-          '<span>' + esc(info.nama_aplikasi || '') + ta + '</span></div>' +
+          '<div class="kartu-kop">' +
+          '<img class="kartu-logo" src="' + esc(logoKiri) + '" alt="">' +
+          '<div class="kartu-judul"><strong>' + esc(info.sekolah || '') + '</strong>' +
+          '<span>KARTU PESERTA UJIAN</span>' + ta + '</div>' +
+          '<img class="kartu-logo" src="' + esc(logoKanan) + '" alt="">' +
+          '</div>' +
           '<table class="kartu-isi">' +
           '<tr><td>Nama</td><td>:</td><td><strong>' + esc(s.nama) + '</strong></td></tr>' +
           '<tr><td>Kelas</td><td>:</td><td>' + esc(s.kelas) + '</td></tr>' +
           '<tr><td>Username</td><td>:</td><td><span class="kartu-kode">' + esc(s.no_peserta) + '</span></td></tr>' +
           '<tr><td>Password</td><td>:</td><td><span class="kartu-kode">' + esc(s.sandi) + '</span></td></tr>' +
           '</table>' +
-          '<div class="kartu-cat">Alamat: ' + esc(alamat || '') + '<br>' +
-          'Ketik Username dan Password persis seperti di kartu (huruf P kapital, password diakhiri tanda bintang *).</div>' +
           '</div>';
       }).join('');
       return '<div class="halaman-cetak">' + kartu + '</div>';

@@ -15,15 +15,16 @@
     .halaman-cetak { display: grid; grid-template-columns: repeat(2, 93mm); grid-auto-rows: 62mm; gap: 3mm 4mm; page-break-after: always; }
     .halaman-cetak:last-child { page-break-after: auto; }
     .kartu { border: 1px dashed #555; padding: 3mm 4mm; box-sizing: border-box; overflow: hidden; font-family: Arial, sans-serif; color: #000; background: #fff; }
-    .kartu-kop { text-align: center; border-bottom: 1px solid #000; padding-bottom: 1.5mm; margin-bottom: 2mm; line-height: 1.25; }
-    .kartu-kop strong { display: block; font-size: 10pt; text-transform: uppercase; }
-    .kartu-kop span { display: block; font-size: 8pt; }
-    .kartu-isi { font-size: 9pt; width: 100%; border-collapse: collapse; }
-    .kartu-isi td { padding: 0.6mm 1mm; vertical-align: top; }
+    .kartu-kop { display: flex; align-items: center; justify-content: space-between; gap: 2mm; border-bottom: 1px solid #000; padding-bottom: 1.5mm; margin-bottom: 2.5mm; }
+    .kartu-logo { height: 14mm; width: auto; object-fit: contain; flex: none; }
+    .kartu-judul { flex: 1; text-align: center; line-height: 1.3; }
+    .kartu-judul strong { display: block; font-size: 10pt; text-transform: uppercase; }
+    .kartu-judul span { display: block; font-size: 8.5pt; }
+    .kartu-isi { font-size: 10pt; width: 100%; border-collapse: collapse; }
+    .kartu-isi td { padding: 1mm 1mm; vertical-align: middle; }
     .kartu-isi td:first-child { width: 24mm; white-space: nowrap; }
     .kartu-isi td:nth-child(2) { width: 3mm; }
-    .kartu-kode { font-family: Arial, Helvetica, sans-serif; font-weight: 700; font-size: 13pt; letter-spacing: 1.5px; }
-    .kartu-cat { font-size: 6.5pt; margin-top: 1.5mm; border-top: 1px solid #999; padding-top: 1mm; line-height: 1.3; }
+    .kartu-kode { font-family: Arial, Helvetica, sans-serif; font-weight: 700; font-size: 14pt; letter-spacing: 1.5px; }
     @media print {
       #app, [data-modal] { display: none !important; }
       #area-cetak { display: block !important; }
@@ -44,6 +45,7 @@
       </div>
       <div class="flex items-center gap-4 text-sm">
         <span class="flex items-center gap-2 bg-blue-800 px-3 py-1 rounded-full"><i class="fa-solid fa-user-shield"></i><span id="h-nama">Admin</span></span>
+        <button id="btn-ganti-sandi" class="text-blue-100 hover:text-white" title="Ganti password"><i class="fa-solid fa-key"></i><span class="hidden sm:inline ml-1">Ganti password</span></button>
         <button id="btn-keluar" class="text-blue-100 hover:text-white" title="Keluar"><i class="fa-solid fa-right-from-bracket"></i><span class="hidden sm:inline ml-1">Keluar</span></button>
       </div>
     </header>
@@ -53,8 +55,8 @@
       <aside class="md:w-56 bg-white border-b md:border-b-0 md:border-r flex md:flex-col overflow-x-auto md:overflow-visible p-2 gap-1">
         <button class="nav-btn text-left px-3 py-2 rounded-lg hover:bg-blue-50 whitespace-nowrap" data-sec="beranda"><i class="fa-solid fa-house w-5"></i> Beranda</button>
         <button class="nav-btn text-left px-3 py-2 rounded-lg hover:bg-blue-50 whitespace-nowrap" data-sec="siswa"><i class="fa-solid fa-users w-5"></i> Siswa</button>
-        <button class="nav-segera text-left px-3 py-2 rounded-lg text-gray-400 whitespace-nowrap"><i class="fa-solid fa-chalkboard-user w-5"></i> Guru dan Pengawas</button>
-        <button class="nav-segera text-left px-3 py-2 rounded-lg text-gray-400 whitespace-nowrap"><i class="fa-solid fa-book w-5"></i> Mata Pelajaran</button>
+        <button class="nav-btn text-left px-3 py-2 rounded-lg hover:bg-blue-50 whitespace-nowrap" data-sec="staf"><i class="fa-solid fa-chalkboard-user w-5"></i> Guru dan Pengawas</button>
+        <button class="nav-btn text-left px-3 py-2 rounded-lg hover:bg-blue-50 whitespace-nowrap" data-sec="mapel"><i class="fa-solid fa-book w-5"></i> Mata Pelajaran</button>
         <button class="nav-segera text-left px-3 py-2 rounded-lg text-gray-400 whitespace-nowrap"><i class="fa-solid fa-database w-5"></i> Bank Soal</button>
         <button class="nav-segera text-left px-3 py-2 rounded-lg text-gray-400 whitespace-nowrap"><i class="fa-solid fa-file-pen w-5"></i> Paket Ujian</button>
         <button class="nav-segera text-left px-3 py-2 rounded-lg text-gray-400 whitespace-nowrap"><i class="fa-solid fa-chart-column w-5"></i> Rekap Nilai</button>
@@ -86,12 +88,14 @@
                 <li>Unggah daftar siswa dari Excel</li>
                 <li>Cetak dan cetak ulang kartu peserta kapan saja</li>
                 <li>Atur ulang password, nonaktifkan, dan hapus siswa</li>
+                <li>Tambah siswa manual</li>
+                <li>Akun guru dan pengawas, mata pelajaran</li>
+                <li>Ganti password sendiri</li>
               </ul>
             </div>
             <div class="bg-white rounded-xl p-5 border">
               <h3 class="font-bold mb-2"><i class="fa-regular fa-clock text-gray-400 mr-2"></i>Menyusul</h3>
               <ul class="list-disc pl-5 text-sm text-gray-600 space-y-1">
-                <li>Akun guru dan pengawas, mata pelajaran</li>
                 <li>Bank soal (unggah zip) dan paket ujian</li>
                 <li>Persetujuan paket dan rekap nilai</li>
               </ul>
@@ -110,6 +114,7 @@
               <select id="sel-kelas" class="px-3 py-2 border border-gray-300 rounded-lg"><option value="">Semua kelas</option></select>
               <div class="flex-1"></div>
               <button id="btn-templat" class="px-3 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"><i class="fa-solid fa-file-arrow-down mr-1"></i>Unduh templat</button>
+              <button id="btn-tambah" class="px-3 py-2 bg-white border border-blue-300 text-blue-700 rounded-lg hover:bg-blue-50 text-sm font-medium"><i class="fa-solid fa-user-plus mr-1"></i>Tambah siswa</button>
               <button id="btn-impor" class="px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium"><i class="fa-solid fa-file-arrow-up mr-1"></i>Unggah Excel</button>
               <input id="file-excel" type="file" accept=".xlsx,.xls,.csv" class="hidden">
             </div>
@@ -189,6 +194,39 @@
             </div>
           </div>
         </section>
+        <!-- GURU DAN PENGAWAS -->
+        <section id="sec-staf" class="hidden">
+          <div class="flex items-center justify-between flex-wrap gap-2 mb-4">
+            <h2 class="text-2xl font-bold text-blue-900">Guru dan Pengawas</h2>
+            <button id="btn-staf-tambah" class="px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium"><i class="fa-solid fa-user-plus mr-1"></i>Tambah akun</button>
+          </div>
+          <div class="bg-white rounded-xl border overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-gray-50 text-gray-600 text-xs uppercase">
+                <tr><th class="p-2">Nama</th><th class="p-2">Username</th><th class="p-2">Peran</th><th class="p-2">Mata pelajaran</th><th class="p-2">Status</th><th class="p-2">Aksi</th></tr>
+              </thead>
+              <tbody id="tbody-staf"></tbody>
+            </table>
+          </div>
+          <p id="info-staf" class="text-xs text-gray-500 mt-2"></p>
+        </section>
+
+        <!-- MATA PELAJARAN -->
+        <section id="sec-mapel" class="hidden">
+          <div class="flex items-center justify-between flex-wrap gap-2 mb-4">
+            <h2 class="text-2xl font-bold text-blue-900">Mata Pelajaran</h2>
+            <button id="btn-mapel-tambah" class="px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium"><i class="fa-solid fa-plus mr-1"></i>Tambah mata pelajaran</button>
+          </div>
+          <div class="bg-white rounded-xl border overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-gray-50 text-gray-600 text-xs uppercase">
+                <tr><th class="p-2">Kode</th><th class="p-2">Nama</th><th class="p-2">Pemakaian</th><th class="p-2">Aksi</th></tr>
+              </thead>
+              <tbody id="tbody-mapel"></tbody>
+            </table>
+          </div>
+          <p id="info-mapel" class="text-xs text-gray-500 mt-2"></p>
+        </section>
       </main>
     </div>
   </div>
@@ -197,6 +235,105 @@
   <div id="area-cetak"></div>
 
   <!-- Dialog konfirmasi -->
+  <!-- Dialog akun staf -->
+  <div id="modal-staf" data-modal class="fixed inset-0 bg-black/60 z-[75] hidden flex items-center justify-center p-4">
+    <div class="bg-white p-6 rounded-2xl max-w-md w-full shadow-2xl max-h-[90vh] overflow-y-auto">
+      <h3 id="st-judul" class="text-lg font-bold text-gray-800 mb-4">Tambah akun</h3>
+      <div class="space-y-3">
+        <div>
+          <label class="text-xs font-bold text-gray-500 uppercase" for="st-nama">Nama lengkap</label>
+          <input id="st-nama" class="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg" maxlength="60" autocomplete="off">
+        </div>
+        <div>
+          <label class="text-xs font-bold text-gray-500 uppercase" for="st-username">Username</label>
+          <input id="st-username" class="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg font-mono" maxlength="20" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="huruf kecil, angka, titik, - atau _">
+        </div>
+        <div>
+          <div class="text-xs font-bold text-gray-500 uppercase">Peran</div>
+          <div class="flex gap-4 mt-1">
+            <label class="flex items-center gap-2"><input type="radio" name="st-peran" id="st-peran-guru" value="guru" checked> Guru</label>
+            <label class="flex items-center gap-2"><input type="radio" name="st-peran" id="st-peran-pengawas" value="pengawas"> Pengawas</label>
+          </div>
+        </div>
+        <div id="st-mapel-wrap">
+          <div class="text-xs font-bold text-gray-500 uppercase">Mata pelajaran yang diampu (boleh lebih dari satu)</div>
+          <div id="st-mapel-daftar" class="mt-1 space-y-1 max-h-40 overflow-y-auto border border-gray-200 rounded-lg p-2"></div>
+        </div>
+      </div>
+      <div id="st-galat" class="hidden mt-3 p-3 bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg"></div>
+      <div class="flex gap-3 mt-5">
+        <button id="st-batal" class="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 font-medium py-2.5 rounded-lg">Batal</button>
+        <button id="st-simpan" class="flex-1 bg-green-600 hover:bg-green-700 text-white font-bold py-2.5 rounded-lg">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dialog mata pelajaran -->
+  <div id="modal-mapel" data-modal class="fixed inset-0 bg-black/60 z-[75] hidden flex items-center justify-center p-4">
+    <div class="bg-white p-6 rounded-2xl max-w-sm w-full shadow-2xl">
+      <h3 id="mp-judul" class="text-lg font-bold text-gray-800 mb-3">Tambah mata pelajaran</h3>
+      <input id="mp-nama" class="w-full px-3 py-2 border border-gray-300 rounded-lg" maxlength="40" placeholder="Nama mata pelajaran" autocomplete="off">
+      <div id="mp-galat" class="hidden mt-3 p-3 bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg"></div>
+      <div class="flex gap-3 mt-5">
+        <button id="mp-batal" class="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 font-medium py-2.5 rounded-lg">Batal</button>
+        <button id="mp-simpan" class="flex-1 bg-green-600 hover:bg-green-700 text-white font-bold py-2.5 rounded-lg">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dialog password akun staf (tampil sekali) -->
+  <div id="modal-sandi" data-modal class="fixed inset-0 bg-black/60 z-[80] hidden flex items-center justify-center p-4">
+    <div class="bg-white p-6 rounded-2xl max-w-sm w-full shadow-2xl text-center">
+      <h3 id="sd-judul" class="text-lg font-bold text-gray-800 mb-1">Akun dibuat</h3>
+      <p id="sd-nama" class="text-sm text-gray-500 mb-4"></p>
+      <div class="bg-gray-50 border rounded-xl p-4 text-left space-y-2">
+        <div><div class="text-xs font-bold text-gray-500 uppercase">Username</div><div id="sd-user" class="font-mono text-lg font-bold"></div></div>
+        <div><div class="text-xs font-bold text-gray-500 uppercase">Password</div><div id="sd-pass" class="font-mono text-xl font-bold tracking-widest"></div></div>
+      </div>
+      <p class="text-xs text-yellow-800 bg-yellow-50 border border-yellow-200 rounded-lg p-3 mt-4">Password hanya tampil sekali dan tidak disimpan dalam bentuk terbaca. Salin sekarang dan berikan kepada yang bersangkutan. Bila hilang, atur ulang password.</p>
+      <div class="flex gap-3 mt-4">
+        <button id="sd-salin" class="flex-1 bg-white border border-gray-300 hover:bg-gray-50 font-medium py-2.5 rounded-lg"><i class="fa-regular fa-copy mr-1"></i>Salin</button>
+        <button id="sd-tutup" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-lg">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dialog ganti password sendiri -->
+  <div id="modal-ganti" data-modal class="fixed inset-0 bg-black/60 z-[75] hidden flex items-center justify-center p-4">
+    <div class="bg-white p-6 rounded-2xl max-w-sm w-full shadow-2xl">
+      <h3 class="text-lg font-bold text-gray-800 mb-1">Ganti password</h3>
+      <p class="text-sm text-gray-500 mb-3">Minimal 8 karakter, memuat huruf dan angka.</p>
+      <div class="space-y-3">
+        <input id="gs-lama" type="password" class="w-full px-3 py-2 border border-gray-300 rounded-lg" placeholder="Password lama" autocomplete="current-password">
+        <input id="gs-baru" type="password" class="w-full px-3 py-2 border border-gray-300 rounded-lg" placeholder="Password baru" autocomplete="new-password">
+        <input id="gs-ulang" type="password" class="w-full px-3 py-2 border border-gray-300 rounded-lg" placeholder="Ulangi password baru" autocomplete="new-password">
+      </div>
+      <div id="gs-galat" class="hidden mt-3 p-3 bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg"></div>
+      <div class="flex gap-3 mt-5">
+        <button id="gs-batal" class="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 font-medium py-2.5 rounded-lg">Batal</button>
+        <button id="gs-simpan" class="flex-1 bg-green-600 hover:bg-green-700 text-white font-bold py-2.5 rounded-lg">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dialog tambah siswa manual -->
+  <div id="modal-tambah" data-modal class="fixed inset-0 bg-black/60 z-[75] hidden flex items-center justify-center p-4">
+    <div class="bg-white p-6 rounded-2xl max-w-2xl w-full shadow-2xl max-h-[90vh] overflow-y-auto">
+      <h3 class="text-lg font-bold text-gray-800">Tambah siswa</h3>
+      <p class="text-sm text-gray-500 mb-4">Untuk siswa baru di tengah tahun ajaran. Username dan password dibuat otomatis.</p>
+      <div class="hidden sm:grid grid-cols-12 gap-2 text-xs font-bold text-gray-500 uppercase mb-1 px-1">
+        <div class="col-span-4">NISN (10 digit)</div><div class="col-span-5">Nama lengkap</div><div class="col-span-2">Kelas</div><div class="col-span-1"></div>
+      </div>
+      <div id="tambah-baris" class="space-y-2"></div>
+      <button id="tambah-baris-btn" type="button" class="mt-3 text-sm text-blue-600 hover:underline"><i class="fa-solid fa-plus mr-1"></i>Tambah baris</button>
+      <div id="tambah-galat" class="hidden mt-3 p-3 bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg"></div>
+      <div class="flex gap-3 mt-5">
+        <button id="tambah-batal" class="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 font-medium py-2.5 rounded-lg">Batal</button>
+        <button id="tambah-simpan" class="flex-1 bg-green-600 hover:bg-green-700 text-white font-bold py-2.5 rounded-lg">Simpan</button>
+      </div>
+    </div>
+  </div>
+
   <div id="modal-tanya" data-modal class="fixed inset-0 bg-black/60 z-[80] hidden flex items-center justify-center p-4">
     <div class="bg-white p-6 rounded-2xl max-w-sm w-full text-center shadow-2xl">
       <h3 id="tanya-judul" class="text-lg font-bold text-gray-800 mb-2"></h3>
@@ -223,7 +360,7 @@
     var esc = NC.esc;
     function $(id) { return document.getElementById(id); }
 
-    var S = { siswa: [], info: {}, pilih: {}, impor: null, hasil: [] };
+    var S = { siswa: [], info: {}, pilih: {}, impor: null, hasil: [], staf: [], mapel: [], stafEdit: null, mapelEdit: null };
     var tanyaResolve = null;
 
     // ============================================================
@@ -238,7 +375,7 @@
     $('btn-keluar').addEventListener('click', function () { NC.keluar(); });
 
     function tampilSeksi(nama) {
-      ['beranda', 'siswa'].forEach(function (n) { $('sec-' + n).classList.toggle('hidden', n !== nama); });
+      ['beranda', 'siswa', 'staf', 'mapel'].forEach(function (n) { $('sec-' + n).classList.toggle('hidden', n !== nama); });
       Array.prototype.forEach.call(document.querySelectorAll('.nav-btn'), function (b) {
         var aktif = b.getAttribute('data-sec') === nama;
         b.classList.toggle('bg-blue-100', aktif);
@@ -247,7 +384,12 @@
       });
     }
     Array.prototype.forEach.call(document.querySelectorAll('.nav-btn'), function (b) {
-      b.addEventListener('click', function () { tampilSeksi(b.getAttribute('data-sec')); });
+      b.addEventListener('click', function () {
+        var nama = b.getAttribute('data-sec');
+        tampilSeksi(nama);
+        if (nama === 'staf') muatStaf();
+        if (nama === 'mapel') muatMapel();
+      });
     });
     Array.prototype.forEach.call(document.querySelectorAll('.nav-segera'), function (b) {
       b.addEventListener('click', function () { NC.toast('Menu ini tersedia pada tahap berikutnya.'); });
@@ -612,10 +754,6 @@
       Array.prototype.forEach.call(document.querySelectorAll('.hs-cek'), function (c) { c.checked = e.target.checked; });
     });
 
-    function alamatAplikasi() {
-      return (location.host + location.pathname.replace(/[^\/]*$/, '')).replace(/\/$/, '');
-    }
-
     /** Excel berisi Username, NISN, Nama, Kelas, Password. */
     function unduhExcel(daftar) {
       if (!daftar.length || !butuhExcel()) return;
@@ -630,8 +768,12 @@
 
     function cetakKartu(daftar) {
       if (!daftar.length) { NC.toast('Pilih minimal satu siswa untuk dicetak.', 'galat'); return; }
-      $('area-cetak').innerHTML = U.bentukKartu(daftar, S.info, alamatAplikasi());
-      setTimeout(function () { window.print(); }, 150);
+      $('area-cetak').innerHTML = U.bentukKartu(daftar, S.info);
+      // tunggu logo selesai dimuat agar tidak kosong di hasil cetak
+      var gambar = Array.prototype.slice.call($('area-cetak').querySelectorAll('img'));
+      Promise.all(gambar.map(function (im) {
+        return im.complete ? Promise.resolve() : new Promise(function (r) { im.onload = r; im.onerror = r; });
+      })).then(function () { setTimeout(function () { window.print(); }, 100); });
     }
 
     /** Mengambil password tersimpan dari server (untuk cetak ulang tanpa mengubah password). */
@@ -674,6 +816,352 @@
       $('tbody-hs').innerHTML = '';   // hapus password dari halaman
       tampilSub('daftar');
     });
+
+    // ============================================================
+    // MATA PELAJARAN
+    // ============================================================
+    function muatMapel() {
+      NC.loader(true);
+      return NC.api('mapel_daftar').then(function (j) {
+        if (!j.ok) { NC.toast(j.pesan || 'Gagal memuat mata pelajaran.', 'galat'); return; }
+        S.mapel = j.mapel;
+        renderMapel();
+      }).catch(function () {
+        NC.toast('Tidak dapat terhubung ke server.', 'galat');
+      }).then(function () { NC.loader(false); });
+    }
+
+    function renderMapel() {
+      var h = '';
+      if (!S.mapel.length) h = '<tr><td colspan="4" class="p-6 text-center text-gray-400">Belum ada mata pelajaran.</td></tr>';
+      S.mapel.forEach(function (m) {
+        var dipakai = (m.guru || 0) + (m.soal || 0) + (m.paket || 0) > 0;
+        h += '<tr class="border-t hover:bg-gray-50"><td class="p-2 font-mono">' + esc(m.id) + '</td>' +
+          '<td class="p-2 font-medium">' + esc(m.nama) + '</td>' +
+          '<td class="p-2 text-gray-600">' + (m.guru || 0) + ' guru, ' + (m.soal || 0) + ' soal, ' + (m.paket || 0) + ' paket</td>' +
+          '<td class="p-2 whitespace-nowrap">' +
+            '<button class="px-2 py-1 text-blue-700 hover:bg-blue-50 rounded" data-aksi="ubah" data-id="' + esc(m.id) + '" title="Ubah nama"><i class="fa-solid fa-pen"></i></button>' +
+            '<button class="px-2 py-1 text-red-700 hover:bg-red-50 rounded" data-aksi="hapus" data-id="' + esc(m.id) + '" title="' + (dipakai ? 'Masih dipakai, tidak bisa dihapus' : 'Hapus') + '"' + (dipakai ? ' disabled' : '') + '><i class="fa-solid fa-trash"></i></button>' +
+          '</td></tr>';
+      });
+      $('tbody-mapel').innerHTML = h;
+      $('info-mapel').textContent = S.mapel.length + ' mata pelajaran';
+    }
+
+    function bukaMapel(id) {
+      S.mapelEdit = id || null;
+      var m = S.mapel.filter(function (x) { return x.id === id; })[0];
+      $('mp-judul').textContent = m ? 'Ubah nama mata pelajaran' : 'Tambah mata pelajaran';
+      $('mp-nama').value = m ? m.nama : '';
+      $('mp-galat').classList.add('hidden');
+      $('modal-mapel').classList.remove('hidden');
+      $('mp-nama').focus();
+    }
+    $('btn-mapel-tambah').addEventListener('click', function () { bukaMapel(null); });
+    $('mp-batal').addEventListener('click', function () { $('modal-mapel').classList.add('hidden'); });
+    $('mp-simpan').addEventListener('click', function () {
+      NC.loader(true);
+      NC.api('mapel_simpan', { id: S.mapelEdit, nama: $('mp-nama').value }).then(function (j) {
+        if (!j.ok) { $('mp-galat').textContent = j.pesan || 'Gagal menyimpan.'; $('mp-galat').classList.remove('hidden'); return; }
+        $('modal-mapel').classList.add('hidden');
+        NC.toast(S.mapelEdit ? 'Nama mata pelajaran diubah.' : 'Mata pelajaran ditambahkan.');
+        muatMapel();
+      }).catch(function () {
+        $('mp-galat').textContent = 'Tidak dapat terhubung ke server.';
+        $('mp-galat').classList.remove('hidden');
+      }).then(function () { NC.loader(false); });
+    });
+    $('tbody-mapel').addEventListener('click', function (e) {
+      var btn = e.target.closest('button[data-aksi]');
+      if (!btn || btn.disabled) return;
+      var id = btn.getAttribute('data-id');
+      if (btn.getAttribute('data-aksi') === 'ubah') { bukaMapel(id); return; }
+      tanya('Hapus mata pelajaran?', 'Mata pelajaran ini dihapus permanen.', 'Ya, hapus').then(function (ya) {
+        if (!ya) return;
+        NC.api('mapel_hapus', { id: id }).then(function (j) {
+          if (!j.ok) { NC.toast(j.pesan || 'Gagal menghapus.', 'galat'); return; }
+          NC.toast('Mata pelajaran dihapus.');
+          muatMapel();
+        }).catch(function () { NC.toast('Tidak dapat terhubung ke server.', 'galat'); });
+      });
+    });
+
+    // ============================================================
+    // GURU DAN PENGAWAS
+    // ============================================================
+    function namaMapel(ids) {
+      var peta = {};
+      S.mapel.forEach(function (m) { peta[m.id] = m.nama; });
+      return ids.map(function (id) { return peta[id] || id; });
+    }
+
+    function muatStaf() {
+      NC.loader(true);
+      return NC.api('staf_daftar').then(function (j) {
+        if (!j.ok) { NC.toast(j.pesan || 'Gagal memuat akun staf.', 'galat'); return; }
+        S.staf = j.staf;
+        S.mapel = j.mapel.map(function (m) { return { id: m.id, nama: m.nama }; });
+        renderStaf();
+      }).catch(function () {
+        NC.toast('Tidak dapat terhubung ke server.', 'galat');
+      }).then(function () { NC.loader(false); });
+    }
+
+    function renderStaf() {
+      var h = '';
+      S.staf.forEach(function (a) {
+        var utama = a.peran === 'admin';
+        var badge = { admin: 'bg-purple-100 text-purple-700', guru: 'bg-blue-100 text-blue-700', pengawas: 'bg-amber-100 text-amber-700' }[a.peran] || 'bg-gray-100 text-gray-700';
+        var aksi = utama
+          ? '<span class="text-xs text-gray-400">Akun utama</span>'
+          : '<button class="px-2 py-1 text-blue-700 hover:bg-blue-50 rounded" data-aksi="ubah" data-id="' + esc(a.id) + '" title="Ubah"><i class="fa-solid fa-pen"></i></button>' +
+            '<button class="px-2 py-1 text-blue-700 hover:bg-blue-50 rounded" data-aksi="reset" data-id="' + esc(a.id) + '" title="Atur ulang password"><i class="fa-solid fa-key"></i></button>' +
+            '<button class="px-2 py-1 text-gray-700 hover:bg-gray-100 rounded" data-aksi="aktif" data-id="' + esc(a.id) + '" title="' + (a.aktif ? 'Nonaktifkan' : 'Aktifkan') + '"><i class="fa-solid ' + (a.aktif ? 'fa-user-slash' : 'fa-user-check') + '"></i></button>' +
+            '<button class="px-2 py-1 text-red-700 hover:bg-red-50 rounded" data-aksi="hapus" data-id="' + esc(a.id) + '" title="Hapus"><i class="fa-solid fa-trash"></i></button>';
+        h += '<tr class="border-t hover:bg-gray-50"><td class="p-2 font-medium">' + esc(a.nama) + '</td>' +
+          '<td class="p-2 font-mono">' + esc(a.username) + '</td>' +
+          '<td class="p-2"><span class="px-2 py-0.5 rounded-full text-xs ' + badge + '">' + esc(a.peran) + '</span></td>' +
+          '<td class="p-2 text-gray-600">' + (a.peran === 'guru' ? esc(namaMapel(a.mapel).join(', ') || '-') : '-') + '</td>' +
+          '<td class="p-2">' + (a.aktif ? '<span class="px-2 py-0.5 rounded-full bg-green-100 text-green-700 text-xs">Aktif</span>' : '<span class="px-2 py-0.5 rounded-full bg-gray-200 text-gray-600 text-xs">Nonaktif</span>') + '</td>' +
+          '<td class="p-2 whitespace-nowrap">' + aksi + '</td></tr>';
+      });
+      $('tbody-staf').innerHTML = h;
+      var guru = S.staf.filter(function (a) { return a.peran === 'guru'; }).length;
+      var pengawas = S.staf.filter(function (a) { return a.peran === 'pengawas'; }).length;
+      $('info-staf').textContent = guru + ' guru, ' + pengawas + ' pengawas';
+    }
+
+    function perbaruiDaftarMapelStaf(terpilih) {
+      if (!S.mapel.length) {
+        $('st-mapel-daftar').innerHTML = '<p class="text-sm text-gray-400">Belum ada mata pelajaran. Tambahkan dulu di menu Mata Pelajaran.</p>';
+        return;
+      }
+      $('st-mapel-daftar').innerHTML = S.mapel.map(function (m) {
+        return '<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="st-mapel" value="' + esc(m.id) + '"' +
+          (terpilih.indexOf(m.id) >= 0 ? ' checked' : '') + '> ' + esc(m.nama) + '</label>';
+      }).join('');
+    }
+
+    function aturTampilanPeran() {
+      var guru = $('st-peran-guru').checked;
+      $('st-mapel-wrap').classList.toggle('hidden', !guru);
+    }
+    $('st-peran-guru').addEventListener('change', aturTampilanPeran);
+    $('st-peran-pengawas').addEventListener('change', aturTampilanPeran);
+
+    function bukaStaf(id) {
+      S.stafEdit = id || null;
+      var a = S.staf.filter(function (x) { return x.id === id; })[0];
+      $('st-judul').textContent = a ? 'Ubah akun' : 'Tambah akun';
+      $('st-nama').value = a ? a.nama : '';
+      $('st-username').value = a ? a.username : '';
+      $('st-username').disabled = !!a;
+      $('st-peran-guru').checked = !a || a.peran === 'guru';
+      $('st-peran-pengawas').checked = !!a && a.peran === 'pengawas';
+      perbaruiDaftarMapelStaf(a ? a.mapel : []);
+      aturTampilanPeran();
+      $('st-galat').classList.add('hidden');
+      $('modal-staf').classList.remove('hidden');
+      $('st-nama').focus();
+    }
+    $('btn-staf-tambah').addEventListener('click', function () { bukaStaf(null); });
+    $('st-batal').addEventListener('click', function () { $('modal-staf').classList.add('hidden'); });
+
+    $('st-simpan').addEventListener('click', function () {
+      var mapel = [];
+      Array.prototype.forEach.call(document.querySelectorAll('.st-mapel'), function (c) { if (c.checked) mapel.push(c.value); });
+      var data = {
+        id: S.stafEdit, nama: $('st-nama').value, username: $('st-username').value,
+        peran: $('st-peran-guru').checked ? 'guru' : 'pengawas', mapel: mapel
+      };
+      NC.loader(true);
+      NC.api('staf_simpan', data).then(function (j) {
+        if (!j.ok) { $('st-galat').textContent = j.pesan || 'Gagal menyimpan.'; $('st-galat').classList.remove('hidden'); return; }
+        $('modal-staf').classList.add('hidden');
+        if (j.sandi) tampilSandi('Akun dibuat', j.nama, j.username, j.sandi);
+        else NC.toast('Perubahan disimpan.');
+        muatStaf();
+      }).catch(function () {
+        $('st-galat').textContent = 'Tidak dapat terhubung ke server.';
+        $('st-galat').classList.remove('hidden');
+      }).then(function () { NC.loader(false); });
+    });
+
+    $('tbody-staf').addEventListener('click', function (e) {
+      var btn = e.target.closest('button[data-aksi]');
+      if (!btn) return;
+      var id = btn.getAttribute('data-id');
+      var aksi = btn.getAttribute('data-aksi');
+      var a = S.staf.filter(function (x) { return x.id === id; })[0];
+      if (!a) return;
+      if (aksi === 'ubah') { bukaStaf(id); return; }
+      if (aksi === 'reset') {
+        tanya('Atur ulang password?', 'Password lama ' + a.nama + ' langsung tidak berlaku. Password baru hanya tampil sekali.', 'Ya, atur ulang').then(function (ya) {
+          if (!ya) return;
+          NC.loader(true);
+          NC.api('staf_atur_ulang', { id: id }).then(function (j) {
+            if (!j.ok) { NC.toast(j.pesan || 'Gagal mengatur ulang.', 'galat'); return; }
+            tampilSandi('Password baru', j.nama, j.username, j.sandi);
+          }).catch(function () { NC.toast('Tidak dapat terhubung ke server.', 'galat'); })
+            .then(function () { NC.loader(false); });
+        });
+      } else if (aksi === 'aktif') {
+        NC.api('staf_aktif', { id: id, aktif: !a.aktif }).then(function (j) {
+          if (!j.ok) { NC.toast(j.pesan || 'Gagal mengubah status.', 'galat'); return; }
+          a.aktif = j.aktif;
+          renderStaf();
+          NC.toast(a.nama + (a.aktif ? ' diaktifkan.' : ' dinonaktifkan.'));
+        }).catch(function () { NC.toast('Tidak dapat terhubung ke server.', 'galat'); });
+      } else if (aksi === 'hapus') {
+        tanya('Hapus akun?', a.nama + ' dihapus permanen. Akun yang sudah punya riwayat tidak bisa dihapus (nonaktifkan saja).', 'Ya, hapus').then(function (ya) {
+          if (!ya) return;
+          NC.api('staf_hapus', { id: id }).then(function (j) {
+            if (!j.ok) { NC.toast(j.pesan || 'Gagal menghapus.', 'galat'); return; }
+            NC.toast('Akun dihapus.');
+            muatStaf();
+          }).catch(function () { NC.toast('Tidak dapat terhubung ke server.', 'galat'); });
+        });
+      }
+    });
+
+    // ---- password staf: tampil sekali
+    function tampilSandi(judul, nama, username, sandi) {
+      $('sd-judul').textContent = judul;
+      $('sd-nama').textContent = nama;
+      $('sd-user').textContent = username;
+      $('sd-pass').textContent = sandi;
+      $('modal-sandi').classList.remove('hidden');
+    }
+    $('sd-salin').addEventListener('click', function () {
+      var teks = 'Username: ' + $('sd-user').textContent + '\nPassword: ' + $('sd-pass').textContent;
+      function cadangan() {
+        var ta = document.createElement('textarea');
+        ta.value = teks; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); NC.toast('Disalin.'); } catch (e) { NC.toast('Salin manual dari layar.', 'galat'); }
+        document.body.removeChild(ta);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(teks).then(function () { NC.toast('Disalin.'); }, cadangan);
+      else cadangan();
+    });
+    $('sd-tutup').addEventListener('click', function () {
+      $('sd-pass').textContent = '';   // hapus password dari halaman
+      $('sd-user').textContent = '';
+      $('modal-sandi').classList.add('hidden');
+    });
+
+    // ============================================================
+    // GANTI PASSWORD SENDIRI
+    // ============================================================
+    $('btn-ganti-sandi').addEventListener('click', function () {
+      ['gs-lama', 'gs-baru', 'gs-ulang'].forEach(function (id) { $(id).value = ''; });
+      $('gs-galat').classList.add('hidden');
+      $('modal-ganti').classList.remove('hidden');
+      $('gs-lama').focus();
+    });
+    $('gs-batal').addEventListener('click', function () { $('modal-ganti').classList.add('hidden'); });
+    $('gs-simpan').addEventListener('click', function () {
+      function galat(pesan) { $('gs-galat').textContent = pesan; $('gs-galat').classList.remove('hidden'); }
+      if ($('gs-baru').value !== $('gs-ulang').value) { galat('Password baru dan ulangannya tidak sama.'); return; }
+      NC.loader(true);
+      NC.api('staf_ganti_sandi', { lama: $('gs-lama').value, baru: $('gs-baru').value }).then(function (j) {
+        if (!j.ok) { galat(j.pesan || 'Gagal mengganti password.'); return; }
+        ['gs-lama', 'gs-baru', 'gs-ulang'].forEach(function (id) { $(id).value = ''; });
+        $('modal-ganti').classList.add('hidden');
+        NC.toast('Password diganti. Gunakan password baru saat masuk berikutnya.');
+      }).catch(function () { galat('Tidak dapat terhubung ke server.'); })
+        .then(function () { NC.loader(false); });
+    });
+
+    // ============================================================
+    // TAMBAH SISWA MANUAL
+    // ============================================================
+    var MAKS_BARIS_TAMBAH = 10;
+
+    function buatBarisTambah() {
+      var d = document.createElement('div');
+      d.className = 'grid grid-cols-12 gap-2 items-center';
+      d.innerHTML =
+        '<input class="t-nisn col-span-12 sm:col-span-4 px-3 py-2 border border-gray-300 rounded-lg font-mono" inputmode="numeric" maxlength="10" placeholder="NISN (10 digit)" autocomplete="off">' +
+        '<input class="t-nama col-span-12 sm:col-span-5 px-3 py-2 border border-gray-300 rounded-lg" placeholder="Nama lengkap" autocomplete="off">' +
+        '<input class="t-kelas col-span-8 sm:col-span-2 px-3 py-2 border border-gray-300 rounded-lg" placeholder="Kelas" value="' + esc(CFG.NAMA_KELAS || '') + '" autocomplete="off">' +
+        '<button type="button" class="t-hapus col-span-4 sm:col-span-1 text-gray-400 hover:text-red-600" title="Hapus baris"><i class="fa-solid fa-xmark"></i></button>';
+      return d;
+    }
+
+    function bukaTambah() {
+      $('tambah-baris').innerHTML = '';
+      $('tambah-baris').appendChild(buatBarisTambah());
+      $('tambah-galat').classList.add('hidden');
+      $('modal-tambah').classList.remove('hidden');
+      var pertama = $('tambah-baris').querySelector('.t-nisn');
+      if (pertama) pertama.focus();
+    }
+
+    $('btn-tambah').addEventListener('click', bukaTambah);
+    $('tambah-batal').addEventListener('click', function () { $('modal-tambah').classList.add('hidden'); });
+    $('tambah-baris-btn').addEventListener('click', function () {
+      if ($('tambah-baris').children.length >= MAKS_BARIS_TAMBAH) { NC.toast('Maksimal ' + MAKS_BARIS_TAMBAH + ' siswa sekali tambah.'); return; }
+      $('tambah-baris').appendChild(buatBarisTambah());
+    });
+    $('tambah-baris').addEventListener('click', function (e) {
+      var btn = e.target.closest('.t-hapus');
+      if (!btn) return;
+      if ($('tambah-baris').children.length > 1) btn.parentNode.parentNode.removeChild(btn.parentNode);
+    });
+
+    function tampilGalatTambah(daftar) {
+      $('tambah-galat').innerHTML = daftar.map(function (x) { return esc(x); }).join('<br>');
+      $('tambah-galat').classList.remove('hidden');
+    }
+
+    $('tambah-simpan').addEventListener('click', function () {
+      var baris = [];
+      Array.prototype.forEach.call($('tambah-baris').children, function (d, i) {
+        var nisn = d.querySelector('.t-nisn').value;
+        var nama = d.querySelector('.t-nama').value;
+        var kelas = d.querySelector('.t-kelas').value;
+        if (!String(nisn).trim() && !String(nama).trim()) return;          // baris kosong dilewati
+        baris.push({ no: i + 1, nisn: nisn, nama: nama, kelas: kelas });
+      });
+      if (!baris.length) { tampilGalatTambah(['Isi minimal satu siswa.']); return; }
+
+      var ada = {};
+      var namaAda = {};
+      S.siswa.forEach(function (s) { ada[s.nisn] = true; namaAda[s.nisn] = s.nama; });
+      var v = U.validasi(baris, { kelasSaya: CFG.NAMA_KELAS, hanyaKelas: false, ada: ada });
+      var galat = [];
+      var kelasLain = false;
+      v.forEach(function (x) {
+        if (x.status === 'galat') galat.push('Baris ' + x.no + ': ' + x.pesan + '.');
+        else if (x.status === 'perbarui') galat.push('Baris ' + x.no + ': NISN ' + x.nisn + ' sudah terdaftar atas nama ' + namaAda[x.nisn] + '.');
+        else if (U.normKelas(CFG.NAMA_KELAS) && x.kelas !== U.normKelas(CFG.NAMA_KELAS)) kelasLain = true;
+      });
+      if (galat.length) { tampilGalatTambah(galat); return; }
+      $('tambah-galat').classList.add('hidden');
+
+      function kirim() {
+        NC.loader(true, 'Menyimpan siswa...');
+        NC.api('siswa_tambah', { baris: v.map(function (x) { return { nisn: x.nisn, kelas: x.kelas, nama: x.nama }; }) }).then(function (j) {
+          if (!j.ok) { tampilGalatTambah([j.pesan || 'Gagal menyimpan.']); return; }
+          var galatServer = j.hasil.filter(function (h) { return h.status === 'galat'; });
+          S.hasil = j.hasil.filter(function (h) { return h.status !== 'galat'; });
+          if (!S.hasil.length) { tampilGalatTambah(galatServer.map(function (g) { return g.nisn + ': ' + g.pesan; })); return; }
+          $('modal-tambah').classList.add('hidden');
+          tampilHasil('Siswa baru', S.hasil.length + ' siswa ditambahkan.', galatServer);
+          muatSiswa(true);
+        }).catch(function () {
+          tampilGalatTambah(['Koneksi terputus. Periksa daftar siswa sebelum mengulang.']);
+        }).then(function () { NC.loader(false); });
+      }
+      if (kelasLain) {
+        tanya('Kelas berbeda', 'Ada siswa dengan kelas selain ' + CFG.NAMA_KELAS + '. Mereka tidak akan melihat ujian kelas ' + CFG.NAMA_KELAS + '. Tetap simpan?', 'Ya, simpan').then(function (ya) { if (ya) kirim(); });
+      } else {
+        kirim();
+      }
+    });
+
+    // Muat logo lebih awal agar kartu langsung siap dicetak
+    ['logo-majalengka.png', 'logo-smpn6.png'].forEach(function (f) { var im = new Image(); im.src = f; });
 
     // ============================================================
     // AWAL
