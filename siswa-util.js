@@ -125,11 +125,11 @@
           '<table class="kartu-isi">' +
           '<tr><td>Nama</td><td>:</td><td><strong>' + esc(s.nama) + '</strong></td></tr>' +
           '<tr><td>Kelas</td><td>:</td><td>' + esc(s.kelas) + '</td></tr>' +
-          '<tr><td>No. Peserta</td><td>:</td><td><span class="kartu-kode">' + esc(s.no_peserta) + '</span></td></tr>' +
-          '<tr><td>Kata Sandi</td><td>:</td><td><span class="kartu-kode">' + esc(s.sandi) + '</span></td></tr>' +
+          '<tr><td>Username</td><td>:</td><td><span class="kartu-kode">' + esc(s.no_peserta) + '</span></td></tr>' +
+          '<tr><td>Password</td><td>:</td><td><span class="kartu-kode">' + esc(s.sandi) + '</span></td></tr>' +
           '</table>' +
           '<div class="kartu-cat">Alamat: ' + esc(alamat || '') + '<br>' +
-          'Ketik dengan HURUF KAPITAL. Kata sandi diakhiri tanda bintang (*).</div>' +
+          'Ketik Username dan Password persis seperti di kartu (huruf P kapital, password diakhiri tanda bintang *).</div>' +
           '</div>';
       }).join('');
       return '<div class="halaman-cetak">' + kartu + '</div>';

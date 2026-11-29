@@ -22,7 +22,7 @@
     .kartu-isi td { padding: 0.6mm 1mm; vertical-align: top; }
     .kartu-isi td:first-child { width: 24mm; white-space: nowrap; }
     .kartu-isi td:nth-child(2) { width: 3mm; }
-    .kartu-kode { font-family: 'Courier New', monospace; font-weight: 700; font-size: 12pt; letter-spacing: 1px; }
+    .kartu-kode { font-family: Arial, Helvetica, sans-serif; font-weight: 700; font-size: 13pt; letter-spacing: 1.5px; }
     .kartu-cat { font-size: 6.5pt; margin-top: 1.5mm; border-top: 1px solid #999; padding-top: 1mm; line-height: 1.3; }
     @media print {
       #app, [data-modal] { display: none !important; }
@@ -84,8 +84,8 @@
               <h3 class="font-bold mb-2"><i class="fa-solid fa-circle-check text-green-600 mr-2"></i>Tersedia sekarang</h3>
               <ul class="list-disc pl-5 text-sm text-gray-600 space-y-1">
                 <li>Unggah daftar siswa dari Excel</li>
-                <li>Cetak kartu peserta</li>
-                <li>Atur ulang kata sandi, nonaktifkan, dan hapus siswa</li>
+                <li>Cetak dan cetak ulang kartu peserta kapan saja</li>
+                <li>Atur ulang password, nonaktifkan, dan hapus siswa</li>
               </ul>
             </div>
             <div class="bg-white rounded-xl p-5 border">
@@ -106,7 +106,7 @@
           <!-- Daftar -->
           <div id="v-daftar">
             <div class="flex flex-wrap gap-2 items-center mb-4">
-              <input id="inp-cari" type="search" placeholder="Cari nama atau No. Peserta" class="px-3 py-2 border border-gray-300 rounded-lg w-full sm:w-64">
+              <input id="inp-cari" type="search" placeholder="Cari nama atau Username" class="px-3 py-2 border border-gray-300 rounded-lg w-full sm:w-64">
               <select id="sel-kelas" class="px-3 py-2 border border-gray-300 rounded-lg"><option value="">Semua kelas</option></select>
               <div class="flex-1"></div>
               <button id="btn-templat" class="px-3 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"><i class="fa-solid fa-file-arrow-down mr-1"></i>Unduh templat</button>
@@ -114,15 +114,17 @@
               <input id="file-excel" type="file" accept=".xlsx,.xls,.csv" class="hidden">
             </div>
             <div class="flex flex-wrap gap-2 mb-3">
-              <button id="btn-reset-terpilih" class="px-3 py-1.5 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 text-sm" disabled><i class="fa-solid fa-key mr-1"></i><span>Atur ulang kata sandi (0)</span></button>
+              <button id="btn-reset-terpilih" class="px-3 py-1.5 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 text-sm" disabled><i class="fa-solid fa-key mr-1"></i><span>Atur ulang password (0)</span></button>
               <button id="btn-hapus-terpilih" class="px-3 py-1.5 bg-white border border-red-300 text-red-700 rounded-lg hover:bg-red-50 text-sm" disabled><i class="fa-solid fa-trash mr-1"></i><span>Hapus (0)</span></button>
+              <button id="btn-cetak-terpilih" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm" disabled><i class="fa-solid fa-print mr-1"></i><span>Cetak kartu (0)</span></button>
+              <button id="btn-excel-terpilih" class="px-3 py-1.5 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 text-sm" disabled><i class="fa-solid fa-file-excel mr-1"></i><span>Unduh Excel (0)</span></button>
             </div>
             <div class="bg-white rounded-xl border overflow-x-auto">
               <table class="w-full text-sm text-left">
                 <thead class="bg-gray-50 text-gray-600 text-xs uppercase">
                   <tr>
                     <th class="p-2 w-8"><input type="checkbox" id="cek-semua"></th>
-                    <th class="p-2">No. Peserta</th><th class="p-2">NISN</th><th class="p-2">Nama</th>
+                    <th class="p-2">Username</th><th class="p-2">NISN</th><th class="p-2">Nama</th>
                     <th class="p-2">Kelas</th><th class="p-2">Status</th><th class="p-2">Aksi</th>
                   </tr>
                 </thead>
@@ -141,7 +143,7 @@
             <div id="pv-ringkas" class="flex flex-wrap gap-2 mb-3"></div>
             <div class="bg-white border rounded-xl p-4 mb-3 space-y-2 text-sm">
               <label class="flex items-center gap-2"><input type="checkbox" id="opt-hanya" checked> Hanya impor kelas <strong id="lbl-kelas"></strong></label>
-              <label class="flex items-center gap-2"><input type="checkbox" id="opt-ulang"> Atur ulang kata sandi siswa yang sudah ada</label>
+              <label class="flex items-center gap-2"><input type="checkbox" id="opt-ulang"> Atur ulang password siswa yang sudah ada</label>
             </div>
             <div class="bg-white rounded-xl border overflow-auto max-h-[55vh]">
               <table class="w-full text-sm text-left">
@@ -156,12 +158,12 @@
             </div>
           </div>
 
-          <!-- Hasil: kata sandi hanya tampil sekali -->
+          <!-- Hasil -->
           <div id="v-hasil" class="hidden">
             <div class="bg-yellow-50 border border-yellow-300 text-yellow-900 p-4 rounded-xl mb-4 text-sm">
               <i class="fa-solid fa-triangle-exclamation mr-1"></i>
-              <strong>Kata sandi hanya tampil sekarang.</strong> Unduh Excel atau cetak kartu sebelum menutup halaman ini.
-              Setelah ditutup, kata sandi tidak bisa dilihat lagi oleh siapa pun. Bila hilang, gunakan "Atur ulang kata sandi".
+              <strong>Password tersimpan di sheet Kredensial</strong>, jadi kartu bisa dicetak ulang kapan saja dari daftar siswa tanpa mengubah password.
+              Simpan Excel unduhan di tempat aman dan jangan bagikan akses ke Spreadsheet.
             </div>
             <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
               <h3 class="text-lg font-bold" id="hs-judul">Hasil</h3>
@@ -178,7 +180,7 @@
                 <thead class="bg-gray-50 text-gray-600 text-xs uppercase sticky top-0">
                   <tr>
                     <th class="p-2 w-8"><input type="checkbox" id="hs-cek-semua" checked></th>
-                    <th class="p-2">No. Peserta</th><th class="p-2">Nama</th><th class="p-2">Kelas</th>
+                    <th class="p-2">Username</th><th class="p-2">Nama</th><th class="p-2">Kelas</th>
                     <th class="p-2">Kata Sandi</th><th class="p-2">Status</th>
                   </tr>
                 </thead>
@@ -221,7 +223,7 @@
     var esc = NC.esc;
     function $(id) { return document.getElementById(id); }
 
-    var S = { siswa: [], info: {}, pilih: {}, impor: null, hasil: [], belumEkspor: false };
+    var S = { siswa: [], info: {}, pilih: {}, impor: null, hasil: [] };
     var tanyaResolve = null;
 
     // ============================================================
@@ -233,13 +235,7 @@
     $('h-nama').textContent = (sesi.profil && sesi.profil.nama) || 'Admin';
     $('lbl-kelas').textContent = CFG.NAMA_KELAS || '';
     $('st-kelas').textContent = CFG.NAMA_KELAS || '-';
-    $('btn-keluar').addEventListener('click', function () {
-      if (S.belumEkspor && S.hasil.some(function (h) { return h.sandi; })) {
-        tanya('Keluar sekarang?', 'Kata sandi baru belum diunduh atau dicetak dan tidak bisa dilihat lagi setelah keluar.', 'Ya, keluar').then(function (ya) { if (ya) NC.keluar(); });
-      } else {
-        NC.keluar();
-      }
-    });
+    $('btn-keluar').addEventListener('click', function () { NC.keluar(); });
 
     function tampilSeksi(nama) {
       ['beranda', 'siswa'].forEach(function (n) { $('sec-' + n).classList.toggle('hidden', n !== nama); });
@@ -337,7 +333,8 @@
             ? '<span class="px-2 py-0.5 rounded-full bg-green-100 text-green-700 text-xs">Aktif</span>'
             : '<span class="px-2 py-0.5 rounded-full bg-gray-200 text-gray-600 text-xs">Nonaktif</span>') + '</td>' +
           '<td class="p-2 whitespace-nowrap">' +
-            '<button class="px-2 py-1 text-blue-700 hover:bg-blue-50 rounded" data-aksi="reset" data-id="' + esc(s.id) + '" title="Atur ulang kata sandi"><i class="fa-solid fa-key"></i></button>' +
+            '<button class="px-2 py-1 text-green-700 hover:bg-green-50 rounded" data-aksi="kartu" data-id="' + esc(s.id) + '" title="' + (s.punya_kartu ? 'Cetak kartu' : 'Password belum tersimpan, atur ulang dulu') + '"' + (s.punya_kartu ? '' : ' disabled') + '><i class="fa-solid fa-id-card"></i></button>' +
+            '<button class="px-2 py-1 text-blue-700 hover:bg-blue-50 rounded" data-aksi="reset" data-id="' + esc(s.id) + '" title="Atur ulang password"><i class="fa-solid fa-key"></i></button>' +
             '<button class="px-2 py-1 text-gray-700 hover:bg-gray-100 rounded" data-aksi="aktif" data-id="' + esc(s.id) + '" title="' + (s.aktif ? 'Nonaktifkan' : 'Aktifkan') + '"><i class="fa-solid ' + (s.aktif ? 'fa-user-slash' : 'fa-user-check') + '"></i></button>' +
             '<button class="px-2 py-1 text-red-700 hover:bg-red-50 rounded" data-aksi="hapus" data-id="' + esc(s.id) + '" title="' + (s.ada_sesi ? 'Sudah punya riwayat ujian, nonaktifkan saja' : 'Hapus') + '"' + (s.ada_sesi ? ' disabled' : '') + '><i class="fa-solid fa-trash"></i></button>' +
           '</td></tr>';
@@ -352,10 +349,14 @@
     }
     function perbaruiTombolPilih() {
       var n = idTerpilih().length;
-      $('btn-reset-terpilih').querySelector('span').textContent = 'Atur ulang kata sandi (' + n + ')';
+      $('btn-reset-terpilih').querySelector('span').textContent = 'Atur ulang password (' + n + ')';
       $('btn-hapus-terpilih').querySelector('span').textContent = 'Hapus (' + n + ')';
       $('btn-reset-terpilih').disabled = n === 0;
       $('btn-hapus-terpilih').disabled = n === 0;
+      $('btn-cetak-terpilih').querySelector('span').textContent = 'Cetak kartu (' + n + ')';
+      $('btn-excel-terpilih').querySelector('span').textContent = 'Unduh Excel (' + n + ')';
+      $('btn-cetak-terpilih').disabled = n === 0;
+      $('btn-excel-terpilih').disabled = n === 0;
     }
 
     $('inp-cari').addEventListener('input', renderDaftar);
@@ -375,7 +376,8 @@
       if (!btn || btn.disabled) return;
       var id = btn.getAttribute('data-id');
       var aksi = btn.getAttribute('data-aksi');
-      if (aksi === 'reset') aturUlang([id]);
+      if (aksi === 'kartu') ambilKartu([id]).then(function (k) { if (k) cetakKartu(k); });
+      else if (aksi === 'reset') aturUlang([id]);
       else if (aksi === 'aktif') ubahAktif(id);
       else if (aksi === 'hapus') hapus([id]);
     });
@@ -387,16 +389,16 @@
     // ============================================================
     function aturUlang(ids) {
       if (!ids.length) return;
-      tanya('Atur ulang kata sandi?',
-        'Kata sandi lama ' + ids.length + ' siswa langsung tidak berlaku. Kata sandi baru hanya tampil sekali setelah ini.',
+      tanya('Atur ulang password?',
+        'Password lama ' + ids.length + ' siswa langsung tidak berlaku, dan kartu lama mereka harus dibuang. Password baru tersimpan sehingga kartu bisa dicetak ulang kapan saja.',
         'Ya, atur ulang').then(function (ya) {
         if (!ya) return;
-        NC.loader(true, 'Membuat kata sandi baru...');
+        NC.loader(true, 'Membuat password baru...');
         NC.api('siswa_atur_ulang', { ids: ids }).then(function (j) {
           if (!j.ok) { NC.toast(j.pesan || 'Gagal mengatur ulang.', 'galat'); return; }
           S.hasil = j.hasil;
           S.pilih = {};
-          tampilHasil('Kata sandi baru', j.hasil.length + ' siswa diatur ulang.', []);
+          tampilHasil('Password baru', j.hasil.length + ' siswa diatur ulang.', []);
           muatSiswa(true);
         }).catch(function () {
           NC.toast('Tidak dapat terhubung ke server.', 'galat');
@@ -458,7 +460,7 @@
         ['Petunjuk pengisian'],
         ['1. Isi kolom NISN (10 digit), Kelas (misalnya 9A), dan Nama mulai baris ke-2. Hapus baris contoh.'],
         ['2. Format kolom NISN sebagai Teks agar angka nol di depan tidak hilang.'],
-        ['3. No. Peserta dibuat otomatis oleh sistem: huruf P + NISN.'],
+        ['3. Username dibuat otomatis oleh sistem: huruf P + NISN. Password dibuat acak (6 angka + tanda bintang).'],
         ['4. Satu berkas boleh berisi semua kelas 9. Setiap aplikasi hanya mengimpor kelasnya sendiri.']
       ]);
       pet['!cols'] = [{ wch: 100 }];
@@ -524,7 +526,7 @@
         var kelas = { baru: '', perbarui: '', lewati: 'bg-gray-50 text-gray-400', galat: 'bg-red-50' }[x.status];
         var ket = '';
         if (x.status === 'baru') ket = '<span class="text-green-700">Siswa baru</span>';
-        else if (x.status === 'perbarui') ket = '<span class="text-blue-700">Sudah ada: nama dan kelas diperbarui' + (ulang ? ', kata sandi diatur ulang' : '') + '</span>';
+        else if (x.status === 'perbarui') ket = '<span class="text-blue-700">Sudah ada: nama dan kelas diperbarui' + (ulang ? ', password diatur ulang' : '') + '</span>';
         else if (x.status === 'lewati') ket = esc(x.pesan);
         else ket = '<span class="text-red-700 font-medium">' + esc(x.pesan) + '</span>';
         if (x.catatan && x.status !== 'galat') ket += ' <span class="text-xs text-gray-500">(' + esc(x.catatan) + ')</span>';
@@ -549,10 +551,10 @@
       var ulang = $('opt-ulang').checked;
       var teks = 'Baru: ' + c.baru + ', diperbarui: ' + c.perbarui + '.' +
         (c.galat ? ' ' + c.galat + ' baris bermasalah tidak ikut disimpan.' : '') +
-        (ulang ? ' Kata sandi siswa yang sudah ada akan diatur ulang.' : '');
+        (ulang ? ' Password siswa yang sudah ada akan diatur ulang.' : '');
       tanya('Simpan ' + v.length + ' siswa?', teks, 'Ya, simpan').then(function (ya) {
         if (!ya) return;
-        NC.loader(true, 'Menyimpan dan membuat kata sandi...');
+        NC.loader(true, 'Menyimpan dan membuat password...');
         NC.api('siswa_impor', {
           baris: v.map(function (x) { return { nisn: x.nisn, kelas: x.kelas, nama: x.nama }; }),
           atur_ulang: ulang
@@ -580,7 +582,6 @@
       $('hs-judul').textContent = judul;
       $('hs-ringkas').textContent = ringkas;
       var adaSandi = S.hasil.some(function (h) { return h.sandi; });
-      S.belumEkspor = adaSandi;
 
       if (galat && galat.length) {
         $('hs-galat').innerHTML = '<strong>Baris ditolak server:</strong><br>' + galat.map(function (g) {
@@ -611,51 +612,67 @@
       Array.prototype.forEach.call(document.querySelectorAll('.hs-cek'), function (c) { c.checked = e.target.checked; });
     });
 
-    $('hs-unduh').addEventListener('click', function () {
-      var d = S.hasil.filter(function (h) { return h.sandi; });
-      if (!d.length || !butuhExcel()) return;
-      var aoa = [['No. Peserta', 'NISN', 'Nama', 'Kelas', 'Kata Sandi']].concat(
-        d.map(function (h) { return [h.no_peserta, h.nisn, h.nama, h.kelas, h.sandi]; }));
+    function alamatAplikasi() {
+      return (location.host + location.pathname.replace(/[^\/]*$/, '')).replace(/\/$/, '');
+    }
+
+    /** Excel berisi Username, NISN, Nama, Kelas, Password. */
+    function unduhExcel(daftar) {
+      if (!daftar.length || !butuhExcel()) return;
+      var aoa = [['Username', 'NISN', 'Nama', 'Kelas', 'Password']].concat(
+        daftar.map(function (h) { return [h.no_peserta, h.nisn, h.nama, h.kelas, h.sandi]; }));
       var ws = XLSX.utils.aoa_to_sheet(aoa);
       ws['!cols'] = [{ wch: 14 }, { wch: 12 }, { wch: 34 }, { wch: 8 }, { wch: 12 }];
       var wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, 'Kartu Peserta');
       XLSX.writeFile(wb, 'Kartu_Peserta_' + (CFG.NAMA_KELAS || 'Kelas') + '_' + tanggalIni() + '.xlsx');
-      S.belumEkspor = false;
+    }
+
+    function cetakKartu(daftar) {
+      if (!daftar.length) { NC.toast('Pilih minimal satu siswa untuk dicetak.', 'galat'); return; }
+      $('area-cetak').innerHTML = U.bentukKartu(daftar, S.info, alamatAplikasi());
+      setTimeout(function () { window.print(); }, 150);
+    }
+
+    /** Mengambil password tersimpan dari server (untuk cetak ulang tanpa mengubah password). */
+    function ambilKartu(ids) {
+      NC.loader(true, 'Mengambil data kartu...');
+      return NC.api('siswa_kartu', { ids: ids }).then(function (j) {
+        if (!j.ok) { NC.toast(j.pesan || 'Gagal mengambil data kartu.', 'galat'); return null; }
+        if (j.tanpa.length) {
+          NC.toast(j.tanpa.length + ' siswa belum punya password tersimpan. Atur ulang password mereka dulu.', 'galat');
+        }
+        return j.kartu.length ? j.kartu : null;
+      }).catch(function () {
+        NC.toast('Tidak dapat terhubung ke server.', 'galat');
+        return null;
+      }).then(function (hasil) { NC.loader(false); return hasil; });
+    }
+
+    $('btn-cetak-terpilih').addEventListener('click', function () {
+      ambilKartu(idTerpilih()).then(function (k) { if (k) cetakKartu(k); });
+    });
+    $('btn-excel-terpilih').addEventListener('click', function () {
+      ambilKartu(idTerpilih()).then(function (k) { if (k) unduhExcel(k); });
     });
 
-    function alamatAplikasi() {
-      return (location.host + location.pathname.replace(/[^\/]*$/, '')).replace(/\/$/, '');
-    }
+    $('hs-unduh').addEventListener('click', function () {
+      unduhExcel(S.hasil.filter(function (h) { return h.sandi; }));
+    });
 
     $('hs-cetak').addEventListener('click', function () {
       var daftar = [];
       Array.prototype.forEach.call(document.querySelectorAll('.hs-cek'), function (c) {
         if (c.checked) daftar.push(S.hasil[Number(c.getAttribute('data-i'))]);
       });
-      if (!daftar.length) { NC.toast('Pilih minimal satu siswa untuk dicetak.', 'galat'); return; }
-      $('area-cetak').innerHTML = U.bentukKartu(daftar, S.info, alamatAplikasi());
-      S.belumEkspor = false;
-      setTimeout(function () { window.print(); }, 150);
+      cetakKartu(daftar);
     });
     window.addEventListener('afterprint', function () { $('area-cetak').innerHTML = ''; });
 
     $('hs-selesai').addEventListener('click', function () {
-      function tutup() {
-        S.hasil = [];
-        S.belumEkspor = false;
-        $('tbody-hs').innerHTML = '';   // hapus kata sandi dari halaman
-        tampilSub('daftar');
-      }
-      if (S.belumEkspor && S.hasil.some(function (h) { return h.sandi; })) {
-        tanya('Tutup tanpa mengunduh atau mencetak?', 'Kata sandi tidak bisa dilihat lagi setelah ini. Anda masih bisa mengatur ulang kata sandi nanti.', 'Ya, tutup').then(function (ya) { if (ya) tutup(); });
-      } else {
-        tutup();
-      }
-    });
-
-    window.addEventListener('beforeunload', function (e) {
-      if (S.belumEkspor && S.hasil.some(function (h) { return h.sandi; })) { e.preventDefault(); e.returnValue = ''; }
+      S.hasil = [];
+      $('tbody-hs').innerHTML = '';   // hapus password dari halaman
+      tampilSub('daftar');
     });
 
     // ============================================================
