@@ -767,7 +767,7 @@
 
     function terjawab(q) {
       var j = ambilJ(q);
-      if (q.tipe === 'KATEGORI') {
+      if (q.tipe === 'PGK') {
         var p = j.split(',');
         for (var i = 0; i < q.opsi.length; i++) { if (!p[i] || !p[i].trim()) return false; }
         return true;
@@ -812,7 +812,7 @@
             '<input type="checkbox" name="mcma" value="' + esc(o.k) + '" class="mt-1 w-5 h-5 text-blue-600 rounded"' + (dipilih.indexOf(o.k) >= 0 ? ' checked' : '') + '>' +
             '<span class="font-bold w-6">' + esc(o.k) + '.</span><div class="flex-1">' + fmt(o.t) + '</div></label>';
         });
-      } else if (q.tipe === 'KATEGORI') {
+      } else if (q.tipe === 'PGK') {
         var bagian = a.split(',');
         var lb = q.label && q.label.length >= 2 ? q.label : ['Benar', 'Salah'];
         h += '<div class="overflow-x-auto"><table class="w-full border-collapse border border-gray-300 text-sm">' +
@@ -867,7 +867,7 @@
             setJawaban(q, pilih.sort().join(','));
           });
         });
-      } else if (q.tipe === 'KATEGORI') {
+      } else if (q.tipe === 'PGK') {
         Array.prototype.forEach.call(area.querySelectorAll('input[type="radio"][data-n]'), function (el) {
           el.addEventListener('change', function () {
             var bagian = ambilJ(q).split(',');
