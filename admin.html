@@ -58,7 +58,7 @@
         <button class="nav-btn text-left px-3 py-2 rounded-lg hover:bg-blue-50 whitespace-nowrap" data-sec="staf"><i class="fa-solid fa-chalkboard-user w-5"></i> Guru dan Pengawas</button>
         <button class="nav-btn text-left px-3 py-2 rounded-lg hover:bg-blue-50 whitespace-nowrap" data-sec="mapel"><i class="fa-solid fa-book w-5"></i> Mata Pelajaran</button>
         <button class="nav-segera text-left px-3 py-2 rounded-lg text-gray-400 whitespace-nowrap"><i class="fa-solid fa-database w-5"></i> Bank Soal</button>
-        <button class="nav-segera text-left px-3 py-2 rounded-lg text-gray-400 whitespace-nowrap"><i class="fa-solid fa-file-pen w-5"></i> Paket Ujian</button>
+        <button class="nav-btn text-left px-3 py-2 rounded-lg hover:bg-blue-50 whitespace-nowrap" data-sec="paket"><i class="fa-solid fa-file-pen w-5"></i> Paket Soal</button>
         <button class="nav-segera text-left px-3 py-2 rounded-lg text-gray-400 whitespace-nowrap"><i class="fa-solid fa-chart-column w-5"></i> Rekap Nilai</button>
       </aside>
 
@@ -211,6 +211,27 @@
           <p id="info-staf" class="text-xs text-gray-500 mt-2"></p>
         </section>
 
+        <!-- PAKET SOAL -->
+        <section id="sec-paket" class="hidden">
+          <h2 class="text-2xl font-bold text-blue-900 mb-4">Paket Soal</h2>
+          <div class="bg-white rounded-xl border p-4 mb-4">
+            <p class="text-sm text-gray-600 mb-3">Satu ZIP = satu paket: satu berkas Excel (sheet Paket, Soal, Rubrik) dan folder <b>gambar</b> bila ada soal bergambar. Berkas diperiksa dulu sebelum disimpan sebagai draf.</p>
+            <div class="flex flex-wrap items-center gap-2">
+              <a href="templat/Templat_Paket_Ujian_Kosong.xlsx" download class="px-3 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"><i class="fa-solid fa-file-arrow-down mr-1"></i>Templat kosong</a>
+              <a href="templat/Contoh_Paket_Ujian_Matematika_9.xlsx" download class="px-3 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"><i class="fa-solid fa-file-arrow-down mr-1"></i>Contoh terisi</a>
+              <input id="pk-berkas" type="file" accept=".zip" class="text-sm">
+            </div>
+            <div id="pk-pratinjau" class="mt-4"></div>
+            <button id="pk-simpan" class="hidden px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium"><i class="fa-solid fa-cloud-arrow-up mr-1"></i>Simpan sebagai draf</button>
+          </div>
+          <div class="bg-white rounded-xl border overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-gray-50 text-gray-600 text-xs uppercase"><tr><th class="px-3 py-2">ID</th><th class="px-3 py-2">Nama paket</th><th class="px-3 py-2">Mapel</th><th class="px-3 py-2">Kelas</th><th class="px-3 py-2">Soal</th><th class="px-3 py-2">Skor</th><th class="px-3 py-2">Status</th><th class="px-3 py-2"></th></tr></thead>
+              <tbody id="pk-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
         <!-- MATA PELAJARAN -->
         <section id="sec-mapel" class="hidden">
           <div class="flex items-center justify-between flex-wrap gap-2 mb-4">
@@ -347,7 +368,10 @@
 
   <script src="config.js"></script>
   <script src="staf-umum.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <script src="siswa-util.js"></script>
+  <script src="paket-validasi.js"></script>
+  <script src="paket-admin.js"></script>
   <script>
   (function () {
     'use strict';
@@ -375,7 +399,7 @@
     $('btn-keluar').addEventListener('click', function () { NC.keluar(); });
 
     function tampilSeksi(nama) {
-      ['beranda', 'siswa', 'staf', 'mapel'].forEach(function (n) { $('sec-' + n).classList.toggle('hidden', n !== nama); });
+      ['beranda', 'siswa', 'staf', 'mapel', 'paket'].forEach(function (n) { $('sec-' + n).classList.toggle('hidden', n !== nama); });
       Array.prototype.forEach.call(document.querySelectorAll('.nav-btn'), function (b) {
         var aktif = b.getAttribute('data-sec') === nama;
         b.classList.toggle('bg-blue-100', aktif);
@@ -389,6 +413,7 @@
         tampilSeksi(nama);
         if (nama === 'staf') muatStaf();
         if (nama === 'mapel') muatMapel();
+        if (nama === 'paket') PaketAdmin.muat();
       });
     });
     Array.prototype.forEach.call(document.querySelectorAll('.nav-segera'), function (b) {
@@ -409,6 +434,7 @@
       $('modal-tanya').classList.remove('hidden');
       return new Promise(function (r) { tanyaResolve = r; });
     }
+    window.tanyaAdmin = tanya;
     function tutupTanya(nilai) {
       $('modal-tanya').classList.add('hidden');
       if (tanyaResolve) { var r = tanyaResolve; tanyaResolve = null; r(nilai); }
