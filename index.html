@@ -142,6 +142,13 @@
         </div>
       </header>
 
+      <section id="conf-hasil" class="hidden w-full max-w-xl mx-auto px-4 pt-4">
+        <div class="bg-white rounded-2xl shadow p-4">
+          <h3 class="font-bold text-blue-900 mb-2"><i class="fa-solid fa-clipboard-check mr-2"></i>Hasil ujian saya</h3>
+          <div id="conf-hasil-list" class="space-y-2"></div>
+        </div>
+      </section>
+
       <main class="flex-1 flex items-center justify-center p-4">
         <!-- Belum ada ujian -->
         <div id="conf-kosong" class="hidden bg-white rounded-2xl shadow-xl w-full max-w-xl overflow-hidden text-center">
@@ -517,8 +524,29 @@
         S.ujian = j.ujian || [];
         S.profil.nama = j.siswa.nama;
         S.profil.kelas = j.siswa.kelas;
-        return j;
+        return api('hasil_saya').then(function (h) { S.hasil = h && h.ok ? (h.hasil || []) : []; return j; })
+          .catch(function () { return j; });
       });
+    }
+
+    function gambarHasil() {
+      var daftar = S.hasil || [];
+      if (!daftar.length) { hide('conf-hasil'); return; }
+      var html = '';
+      daftar.forEach(function (x) {
+        var kanan;
+        if (x.nilai !== null && x.nilai !== undefined) {
+          kanan = '<span class="text-2xl font-bold text-blue-700">' + esc(String(x.nilai)) + '</span>';
+        } else if (x.status === 'menunggu_uraian') {
+          kanan = '<span class="text-xs bg-amber-100 text-amber-800 px-2 py-1 rounded-full">Menunggu penilaian guru</span>';
+        } else {
+          kanan = '<span class="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded-full">Selesai</span>';
+        }
+        html += '<div class="flex items-center justify-between gap-3 border border-gray-100 rounded-lg px-3 py-2"><div class="min-w-0"><div class="font-medium text-gray-800 truncate">' +
+          esc(x.nama) + '</div><div class="text-xs text-gray-500">' + esc(x.mapel) + '</div></div>' + kanan + '</div>';
+      });
+      setHtml('conf-hasil-list', html);
+      show('conf-hasil');
     }
 
     function masukKonfirmasi() {
@@ -545,6 +573,7 @@
     function gambarKonfirmasi() {
       clearInterval(S.hitungId);
       hide('conf-galat');
+      gambarHasil();
       if (!S.ujian.length) {
         hide('conf-card'); show('conf-kosong');
         return;

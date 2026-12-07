@@ -20,6 +20,12 @@
       </div>
     </header>
     <main class="flex-1 p-4 md:p-6 min-w-0 max-w-6xl w-full mx-auto">
+      <div class="flex gap-2 mb-4 border-b">
+        <button id="tab-paket" class="px-4 py-2 font-medium border-b-2 border-blue-600 text-blue-700"><i class="fa-solid fa-file-pen mr-1"></i>Paket Soal Saya</button>
+        <button id="tab-nilai" class="px-4 py-2 font-medium border-b-2 border-transparent text-gray-600 hover:text-blue-700"><i class="fa-solid fa-pen-to-square mr-1"></i>Penilaian Uraian</button>
+      </div>
+      <div id="sec-nilai" class="hidden"><div id="nu-akar"></div></div>
+      <div id="sec-paket">
       <h2 class="text-2xl font-bold text-blue-900 mb-4">Paket Soal Saya</h2>
       <div class="bg-white rounded-xl border p-4 mb-4">
         <p class="text-sm text-gray-600 mb-3">Satu ZIP = satu paket: satu berkas Excel (sheet Paket, Soal, Rubrik) dan folder <b>gambar</b> bila ada soal bergambar. Setelah tersimpan sebagai draf, tekan tombol <i class="fa-solid fa-paper-plane text-blue-600"></i> untuk mengajukan ke admin. Paket baru bisa dipakai ujian setelah disetujui admin.</p>
@@ -36,6 +42,7 @@
           <thead class="bg-gray-50 text-gray-600 text-xs uppercase"><tr><th class="px-3 py-2">ID</th><th class="px-3 py-2">Nama paket</th><th class="px-3 py-2">Mapel</th><th class="px-3 py-2">Kelas</th><th class="px-3 py-2">Soal</th><th class="px-3 py-2">Skor</th><th class="px-3 py-2">Status</th><th class="px-3 py-2"></th></tr></thead>
           <tbody id="pk-tbody"></tbody>
         </table>
+      </div>
       </div>
     </main>
   </div>
@@ -74,6 +81,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <script src="paket-validasi.js"></script>
   <script src="paket-admin.js"></script>
+  <script src="nilai-uraian.js"></script>
   <script>
   (function () {
     'use strict';
@@ -117,6 +125,16 @@
         NC.toast('Password diganti. Gunakan password baru saat masuk berikutnya.');
       }).catch(function () { galat('Tidak dapat terhubung ke server.'); }).then(function () { NC.loader(false); });
     });
+
+    function tab(nilai) {
+      $('sec-nilai').classList.toggle('hidden', !nilai);
+      $('sec-paket').classList.toggle('hidden', nilai);
+      $('tab-nilai').className = 'px-4 py-2 font-medium border-b-2 ' + (nilai ? 'border-blue-600 text-blue-700' : 'border-transparent text-gray-600 hover:text-blue-700');
+      $('tab-paket').className = 'px-4 py-2 font-medium border-b-2 ' + (nilai ? 'border-transparent text-gray-600 hover:text-blue-700' : 'border-blue-600 text-blue-700');
+      if (nilai) NilaiUraian.muat(); else PaketAdmin.muat(true);
+    }
+    $('tab-paket').addEventListener('click', function () { tab(false); });
+    $('tab-nilai').addEventListener('click', function () { tab(true); });
 
     PaketAdmin.muat();
   })();
