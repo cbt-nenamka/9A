@@ -152,14 +152,26 @@
       $('pk-berkas').addEventListener('change', function () { pilihBerkas(this.files[0]); });
       $('pk-simpan').addEventListener('click', simpan);
       $('pk-tbody').addEventListener('click', function (e) {
-        var b = e.target.closest('[data-hapus]'); if (!b) return;
-        var id = b.getAttribute('data-hapus');
-        window.tanyaAdmin('Hapus draf paket?', 'Paket ' + id + ' beserta soalnya akan dihapus. Gambar di Drive tidak ikut terhapus.', 'Hapus').then(function (ya) {
-          if (!ya) return;
+        var b = e.target.closest('[data-aksi]'); if (!b) return;
+        var aksi = b.getAttribute('data-aksi'), id = b.getAttribute('data-id');
+        var tanya = window.tanyaAdmin || function (j, t) { return Promise.resolve(window.confirm(j + '\n' + t)); };
+        var data = { id: id }, api = 'paket_' + aksi, judul, teks, ya;
+        if (aksi === 'hapus') { judul = 'Hapus paket?'; teks = 'Paket ' + id + ' beserta soalnya akan dihapus. Gambar di Drive tidak ikut terhapus.'; ya = 'Hapus'; }
+        else if (aksi === 'ajukan') { judul = 'Ajukan paket?'; teks = 'Paket ' + id + ' dikirim ke admin untuk disetujui. Selama diajukan, isinya tidak bisa diubah.'; ya = 'Ajukan'; }
+        else if (aksi === 'setujui') { judul = 'Setujui paket?'; teks = 'Paket ' + id + ' disetujui dan siap dijadwalkan untuk ujian.'; ya = 'Setujui'; }
+        else if (aksi === 'tolak') {
+          var alasan = window.prompt('Alasan penolakan paket ' + id + ' (akan dibaca guru):');
+          if (alasan === null) return;
+          if (!alasan.trim()) { NC.toast('Alasan penolakan wajib diisi.', 'galat'); return; }
+          data.catatan = alasan.trim();
+        } else return;
+        (judul ? tanya(judul, teks, ya) : Promise.resolve(true)).then(function (lanjut) {
+          if (!lanjut) return;
           NC.loader(true);
-          NC.api('paket_hapus', { id: id }).then(function (j) {
-            if (!j.ok) { NC.toast(j.pesan || 'Gagal menghapus.', 'galat'); return; }
-            NC.toast('Draf dihapus.'); muat(true);
+          NC.api(api, data).then(function (j) {
+            if (!j.ok) { NC.toast(j.pesan || 'Aksi gagal.', 'galat'); return; }
+            NC.toast({ hapus: 'Paket dihapus.', ajukan: 'Paket diajukan ke admin.', setujui: 'Paket disetujui.', tolak: 'Paket ditolak.' }[aksi]);
+            muat(true);
           }).catch(function () { NC.toast('Tidak dapat terhubung ke server.', 'galat'); }).then(function () { NC.loader(false); });
         });
       });
@@ -167,11 +179,20 @@
     if (!diam) NC.loader(true);
     return NC.api('paket_daftar').then(function (j) {
       if (!j.ok) { NC.toast(j.pesan || 'Gagal memuat paket.', 'galat'); return; }
+      var admin = NC.sesi().profil.peran === 'admin';
+      var WARNA = { draf: 'bg-gray-100', diajukan: 'bg-amber-100 text-amber-800', disetujui: 'bg-green-100 text-green-800', ditolak: 'bg-red-100 text-red-800' };
+      function tombol(aksi, id, ikon, warna, judul) { return '<button class="' + warna + ' mx-1" data-aksi="' + aksi + '" data-id="' + esc(id) + '" title="' + judul + '"><i class="fa-solid ' + ikon + '"></i></button>'; }
       $('pk-tbody').innerHTML = j.paket.length ? j.paket.map(function (p) {
-        return '<tr class="border-t"><td class="px-3 py-2">' + esc(p.id) + '</td><td class="px-3 py-2 font-medium">' + esc(p.nama) + '</td><td class="px-3 py-2">' + esc(p.mapel) +
+        var aks = '';
+        if (p.status === 'draf' || p.status === 'ditolak') aks += tombol('ajukan', p.id, 'fa-paper-plane', 'text-blue-600 hover:text-blue-800', 'Ajukan ke admin');
+        if (admin && (p.status === 'diajukan' || p.status === 'draf')) aks += tombol('setujui', p.id, 'fa-circle-check', 'text-green-600 hover:text-green-800', 'Setujui');
+        if (admin && p.status === 'diajukan') aks += tombol('tolak', p.id, 'fa-circle-xmark', 'text-amber-600 hover:text-amber-800', 'Tolak');
+        if (p.status === 'draf' || p.status === 'ditolak') aks += tombol('hapus', p.id, 'fa-trash', 'text-red-600 hover:text-red-800', 'Hapus');
+        return '<tr class="border-t"><td class="px-3 py-2">' + esc(p.id) + '</td><td class="px-3 py-2"><div class="font-medium">' + esc(p.nama) + '</div><div class="text-xs text-gray-500">oleh ' + esc(p.pembuat || '-') + '</div></td><td class="px-3 py-2">' + esc(p.mapel) +
           '</td><td class="px-3 py-2">' + esc(p.kelas) + '</td><td class="px-3 py-2">' + p.jumlah_soal + '</td><td class="px-3 py-2">' + p.total_skor +
-          '</td><td class="px-3 py-2"><span class="px-2 py-0.5 rounded-full text-xs bg-gray-100">' + esc(p.status) + '</span></td><td class="px-3 py-2 text-right">' +
-          (p.status === 'draf' ? '<button class="text-red-600 hover:text-red-800" data-hapus="' + esc(p.id) + '" title="Hapus draf"><i class="fa-solid fa-trash"></i></button>' : '') + '</td></tr>';
+          '</td><td class="px-3 py-2"><span class="px-2 py-0.5 rounded-full text-xs ' + (WARNA[p.status] || 'bg-gray-100') + '">' + esc(p.status) + '</span>' +
+          (p.status === 'ditolak' && p.catatan_admin ? '<div class="text-xs text-red-700 mt-1">' + esc(p.catatan_admin) + '</div>' : '') +
+          '</td><td class="px-3 py-2 text-right whitespace-nowrap">' + aks + '</td></tr>';
       }).join('') : '<tr><td colspan="8" class="px-3 py-6 text-center text-gray-500">Belum ada paket. Unggah ZIP paket soal di atas.</td></tr>';
     }).catch(function () { NC.toast('Tidak dapat terhubung ke server.', 'galat'); })
       .then(function () { if (!diam) NC.loader(false); });

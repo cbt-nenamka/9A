@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Guru - Nenamka CALAKAN</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <style>button:disabled { cursor: not-allowed; opacity: 0.5; }</style>
+</head>
+<body class="bg-gray-100 font-sans antialiased text-gray-800">
+  <div id="app" class="min-h-screen flex flex-col">
+    <header class="bg-blue-900 text-white px-4 h-14 flex items-center justify-between shadow">
+      <div class="flex items-center gap-3"><i class="fa-solid fa-graduation-cap"></i><span class="font-bold" id="h-judul">Nenamka CALAKAN</span><span class="text-blue-200 text-sm hidden sm:inline" id="h-kelas"></span></div>
+      <div class="flex items-center gap-4 text-sm">
+        <span class="flex items-center gap-2 bg-blue-800 px-3 py-1 rounded-full"><i class="fa-solid fa-chalkboard-user"></i><span id="h-nama">Guru</span></span>
+        <button id="btn-ganti-sandi" class="text-blue-100 hover:text-white" title="Ganti password"><i class="fa-solid fa-key"></i><span class="hidden sm:inline ml-1">Ganti password</span></button>
+        <button id="btn-keluar" class="text-blue-100 hover:text-white" title="Keluar"><i class="fa-solid fa-right-from-bracket"></i><span class="hidden sm:inline ml-1">Keluar</span></button>
+      </div>
+    </header>
+    <main class="flex-1 p-4 md:p-6 min-w-0 max-w-6xl w-full mx-auto">
+      <h2 class="text-2xl font-bold text-blue-900 mb-4">Paket Soal Saya</h2>
+      <div class="bg-white rounded-xl border p-4 mb-4">
+        <p class="text-sm text-gray-600 mb-3">Satu ZIP = satu paket: satu berkas Excel (sheet Paket, Soal, Rubrik) dan folder <b>gambar</b> bila ada soal bergambar. Setelah tersimpan sebagai draf, tekan tombol <i class="fa-solid fa-paper-plane text-blue-600"></i> untuk mengajukan ke admin. Paket baru bisa dipakai ujian setelah disetujui admin.</p>
+        <div class="flex flex-wrap items-center gap-2">
+          <a href="templat/Templat_Paket_Ujian_Kosong.xlsx" download class="px-3 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"><i class="fa-solid fa-file-arrow-down mr-1"></i>Templat kosong</a>
+          <a href="templat/Contoh_Paket_Ujian_Matematika_9.xlsx" download class="px-3 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"><i class="fa-solid fa-file-arrow-down mr-1"></i>Contoh terisi</a>
+          <input id="pk-berkas" type="file" accept=".zip" class="text-sm">
+        </div>
+        <div id="pk-pratinjau" class="mt-4"></div>
+        <button id="pk-simpan" class="hidden px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium"><i class="fa-solid fa-cloud-arrow-up mr-1"></i>Simpan sebagai draf</button>
+      </div>
+      <div class="bg-white rounded-xl border overflow-x-auto">
+        <table class="w-full text-sm text-left">
+          <thead class="bg-gray-50 text-gray-600 text-xs uppercase"><tr><th class="px-3 py-2">ID</th><th class="px-3 py-2">Nama paket</th><th class="px-3 py-2">Mapel</th><th class="px-3 py-2">Kelas</th><th class="px-3 py-2">Soal</th><th class="px-3 py-2">Skor</th><th class="px-3 py-2">Status</th><th class="px-3 py-2"></th></tr></thead>
+          <tbody id="pk-tbody"></tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <!-- Dialog ganti password sendiri -->
+  <div id="modal-ganti" data-modal class="fixed inset-0 bg-black/60 z-[75] hidden flex items-center justify-center p-4">
+    <div class="bg-white p-6 rounded-2xl max-w-sm w-full shadow-2xl">
+      <h3 class="text-lg font-bold text-gray-800 mb-1">Ganti password</h3>
+      <p class="text-sm text-gray-500 mb-3">Minimal 8 karakter, memuat huruf dan angka.</p>
+      <div class="space-y-3">
+        <input id="gs-lama" type="password" class="w-full px-3 py-2 border border-gray-300 rounded-lg" placeholder="Password lama" autocomplete="current-password">
+        <input id="gs-baru" type="password" class="w-full px-3 py-2 border border-gray-300 rounded-lg" placeholder="Password baru" autocomplete="new-password">
+        <input id="gs-ulang" type="password" class="w-full px-3 py-2 border border-gray-300 rounded-lg" placeholder="Ulangi password baru" autocomplete="new-password">
+      </div>
+      <div id="gs-galat" class="hidden mt-3 p-3 bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg"></div>
+      <div class="flex gap-3 mt-5">
+        <button id="gs-batal" class="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 font-medium py-2.5 rounded-lg">Batal</button>
+        <button id="gs-simpan" class="flex-1 bg-green-600 hover:bg-green-700 text-white font-bold py-2.5 rounded-lg">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-tanya" data-modal class="fixed inset-0 bg-black/60 z-[80] hidden flex items-center justify-center p-4">
+    <div class="bg-white p-6 rounded-2xl max-w-sm w-full text-center shadow-2xl">
+      <h3 id="tanya-judul" class="text-lg font-bold text-gray-800 mb-2"></h3>
+      <p id="tanya-teks" class="text-gray-600 mb-5 text-sm"></p>
+      <div class="flex gap-3">
+        <button id="tanya-batal" class="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 font-medium py-2.5 rounded-lg">Batal</button>
+        <button id="tanya-ya" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-lg">Ya</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="staf-umum.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="paket-validasi.js"></script>
+  <script src="paket-admin.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    var sesi = NC.wajibMasuk(['guru']);
+    if (!sesi) return;
+    var CFG = NC.CFG;
+    function $(id) { return document.getElementById(id); }
+    document.title = 'Dashboard Guru - ' + (CFG.NAMA_APLIKASI || 'Nenamka CALAKAN');
+    $('h-judul').textContent = CFG.NAMA_APLIKASI || 'Nenamka CALAKAN';
+    $('h-kelas').textContent = CFG.NAMA_KELAS ? 'Kelas ' + CFG.NAMA_KELAS : '';
+    $('h-nama').textContent = (sesi.profil && sesi.profil.nama) || 'Guru';
+    $('btn-keluar').addEventListener('click', function () { NC.keluar(); });
+
+    // dialog konfirmasi
+    var tanyaResolve = null;
+    window.tanyaAdmin = function (judul, teks, ya) {
+      $('tanya-judul').textContent = judul; $('tanya-teks').textContent = teks; $('tanya-ya').textContent = ya || 'Ya';
+      $('modal-tanya').classList.remove('hidden');
+      return new Promise(function (r) { tanyaResolve = r; });
+    };
+    function tutupTanya(v) { $('modal-tanya').classList.add('hidden'); if (tanyaResolve) { var r = tanyaResolve; tanyaResolve = null; r(v); } }
+    $('tanya-ya').addEventListener('click', function () { tutupTanya(true); });
+    $('tanya-batal').addEventListener('click', function () { tutupTanya(false); });
+
+    // ganti password sendiri
+    $('btn-ganti-sandi').addEventListener('click', function () {
+      ['gs-lama', 'gs-baru', 'gs-ulang'].forEach(function (id) { $(id).value = ''; });
+      $('gs-galat').classList.add('hidden');
+      $('modal-ganti').classList.remove('hidden');
+      $('gs-lama').focus();
+    });
+    $('gs-batal').addEventListener('click', function () { $('modal-ganti').classList.add('hidden'); });
+    $('gs-simpan').addEventListener('click', function () {
+      function galat(pesan) { $('gs-galat').textContent = pesan; $('gs-galat').classList.remove('hidden'); }
+      if ($('gs-baru').value !== $('gs-ulang').value) { galat('Password baru dan ulangannya tidak sama.'); return; }
+      NC.loader(true);
+      NC.api('staf_ganti_sandi', { lama: $('gs-lama').value, baru: $('gs-baru').value }).then(function (j) {
+        if (!j.ok) { galat(j.pesan || 'Gagal mengganti password.'); return; }
+        ['gs-lama', 'gs-baru', 'gs-ulang'].forEach(function (id) { $(id).value = ''; });
+        $('modal-ganti').classList.add('hidden');
+        NC.toast('Password diganti. Gunakan password baru saat masuk berikutnya.');
+      }).catch(function () { galat('Tidak dapat terhubung ke server.'); }).then(function () { NC.loader(false); });
+    });
+
+    PaketAdmin.muat();
+  })();
+  </script>
+</body>
+</html>
