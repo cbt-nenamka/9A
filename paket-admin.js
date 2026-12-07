@@ -146,6 +146,87 @@
     }).then(function () { NC.loader(false); });
   }
 
+
+  // ---------- jadwal dan token ----------
+  var DAFTAR = {};
+  var ALFABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  function p2(n) { return (n < 10 ? '0' : '') + n; }
+  function keInput(ms) { var d = new Date(ms); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()) + 'T' + p2(d.getHours()) + ':' + p2(d.getMinutes()); }
+  function tgl(ms) { return new Date(ms).toLocaleString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); }
+  function jam(ms) { return new Date(ms).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }); }
+  function rentang(a, b) { return tgl(a) + ' s.d. ' + (new Date(a).toDateString() === new Date(b).toDateString() ? jam(b) : tgl(b)); }
+
+  function buatModalJadwal() {
+    if ($('pk-modal-jadwal')) return;
+    var d = document.createElement('div');
+    d.id = 'pk-modal-jadwal';
+    d.className = 'fixed inset-0 bg-black/60 z-[85] hidden flex items-center justify-center p-4';
+    d.innerHTML = '<div class="bg-white p-6 rounded-2xl max-w-md w-full shadow-2xl">' +
+      '<h3 id="pj-judul" class="text-lg font-bold text-gray-800 mb-1"></h3>' +
+      '<p id="pj-info" class="text-sm text-gray-600 mb-4"></p>' +
+      '<label class="block text-sm font-medium mb-1" for="pj-mulai">Waktu mulai</label>' +
+      '<input id="pj-mulai" type="datetime-local" class="w-full border border-gray-300 rounded-lg px-3 py-2 mb-3">' +
+      '<label class="block text-sm font-medium mb-1" for="pj-selesai">Waktu selesai (batas akhir masuk dan mengerjakan)</label>' +
+      '<input id="pj-selesai" type="datetime-local" class="w-full border border-gray-300 rounded-lg px-3 py-2 mb-3">' +
+      '<div id="pj-token-wrap" class="hidden mb-3"><label class="block text-sm font-medium mb-1" for="pj-token">Token ujian</label>' +
+      '<div class="flex gap-2"><input id="pj-token" maxlength="12" autocomplete="off" class="flex-1 border border-gray-300 rounded-lg px-3 py-2 font-mono uppercase">' +
+      '<button id="pj-acak" type="button" class="px-3 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg text-sm"><i class="fa-solid fa-shuffle mr-1"></i>Acak</button></div>' +
+      '<p class="text-xs text-gray-500 mt-1">4 sampai 12 huruf atau angka. Kosongkan untuk memakai token yang ada (dibuat otomatis saat paket disetujui).</p></div>' +
+      '<p id="pj-galat" class="hidden text-sm text-red-600 mb-3"></p>' +
+      '<div class="flex gap-3"><button id="pj-batal" type="button" class="flex-1 bg-gray-200 hover:bg-gray-300 font-medium py-2.5 rounded-lg">Batal</button>' +
+      '<button id="pj-simpan" type="button" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-lg">Simpan</button></div></div>';
+    document.body.appendChild(d);
+    $('pj-batal').addEventListener('click', function () { d.classList.add('hidden'); });
+    $('pj-acak').addEventListener('click', function () {
+      var t = ''; for (var i = 0; i < 6; i++) t += ALFABET.charAt(Math.floor(Math.random() * ALFABET.length));
+      $('pj-token').value = t;
+    });
+  }
+
+  function bukaJadwal(id) {
+    var pk = DAFTAR[id]; if (!pk) return;
+    buatModalJadwal();
+    var admin = NC.sesi().profil.peran === 'admin';
+    var disetujui = pk.status === 'disetujui' || pk.status === 'aktif';
+    $('pj-judul').textContent = (admin || disetujui ? 'Atur jadwal ujian' : 'Usulan waktu ujian');
+    var info = pk.nama + ' (durasi pengerjaan ' + pk.durasi_menit + ' menit).';
+    if (pk.sudah_mulai) info += ' Sudah ada siswa yang memulai: waktu mulai terkunci, waktu selesai hanya boleh diperpanjang.';
+    else if (!admin) info += ' Admin akan memeriksa dan menetapkan jadwal akhir.';
+    $('pj-info').textContent = info;
+    $('pj-mulai').value = pk.mulai ? keInput(pk.mulai) : '';
+    $('pj-selesai').value = pk.selesai ? keInput(pk.selesai) : '';
+    $('pj-mulai').disabled = !!pk.sudah_mulai;
+    $('pj-selesai').min = pk.sudah_mulai && pk.selesai ? keInput(pk.selesai) : '';
+    $('pj-token').value = '';
+    $('pj-token-wrap').classList.toggle('hidden', !admin);
+    $('pj-galat').classList.add('hidden');
+    $('pj-simpan').onclick = function () {
+      function galat(m) { $('pj-galat').textContent = m; $('pj-galat').classList.remove('hidden'); }
+      var mulai = new Date($('pj-mulai').value).getTime(), selesai = new Date($('pj-selesai').value).getTime();
+      if (isNaN(mulai) || isNaN(selesai)) { galat('Isi waktu mulai dan waktu selesai.'); return; }
+      var data = { id: id, mulai: mulai, selesai: selesai };
+      if (admin && $('pj-token').value.trim()) data.token = $('pj-token').value.trim();
+      NC.loader(true);
+      NC.api('paket_jadwal', data).then(function (j) {
+        if (!j.ok) { galat(j.pesan || 'Gagal menyimpan jadwal.'); return; }
+        $('pk-modal-jadwal').classList.add('hidden');
+        NC.toast('Jadwal disimpan.');
+        muat(true);
+      }).catch(function () { galat('Tidak dapat terhubung ke server.'); }).then(function () { NC.loader(false); });
+    };
+    $('pk-modal-jadwal').classList.remove('hidden');
+  }
+
+  function jadwalHtml(p) {
+    var disetujui = p.status === 'disetujui' || p.status === 'aktif';
+    var label = disetujui ? 'Jadwal' : 'Usulan waktu';
+    var h = p.mulai && p.selesai
+      ? '<div class="text-xs text-gray-700 mt-1"><i class="fa-regular fa-calendar mr-1"></i>' + label + ': ' + esc(rentang(p.mulai, p.selesai)) + '</div>'
+      : '<div class="text-xs ' + (disetujui ? 'text-amber-700' : 'text-gray-400') + ' mt-1"><i class="fa-regular fa-calendar mr-1"></i>' + (disetujui ? 'Jadwal belum diatur (siswa belum melihat paket ini)' : 'Belum ada usulan waktu') + '</div>';
+    if (disetujui && p.token) h += '<div class="text-xs text-gray-700 mt-0.5"><i class="fa-solid fa-key mr-1"></i>Token: <b class="font-mono tracking-wider">' + esc(p.token) + '</b></div>';
+    return h;
+  }
+
   function muat(diam) {
     if (!S.siap) {
       S.siap = true;
@@ -154,6 +235,7 @@
       $('pk-tbody').addEventListener('click', function (e) {
         var b = e.target.closest('[data-aksi]'); if (!b) return;
         var aksi = b.getAttribute('data-aksi'), id = b.getAttribute('data-id');
+        if (aksi === 'jadwal') { bukaJadwal(id); return; }
         var tanya = window.tanyaAdmin || function (j, t) { return Promise.resolve(window.confirm(j + '\n' + t)); };
         var data = { id: id }, api = 'paket_' + aksi, judul, teks, ya;
         if (aksi === 'hapus') { judul = 'Hapus paket?'; teks = 'Paket ' + id + ' beserta soalnya akan dihapus. Gambar di Drive tidak ikut terhapus.'; ya = 'Hapus'; }
@@ -180,15 +262,18 @@
     return NC.api('paket_daftar').then(function (j) {
       if (!j.ok) { NC.toast(j.pesan || 'Gagal memuat paket.', 'galat'); return; }
       var admin = NC.sesi().profil.peran === 'admin';
+      DAFTAR = {}; j.paket.forEach(function (x) { DAFTAR[x.id] = x; });
       var WARNA = { draf: 'bg-gray-100', diajukan: 'bg-amber-100 text-amber-800', disetujui: 'bg-green-100 text-green-800', ditolak: 'bg-red-100 text-red-800' };
       function tombol(aksi, id, ikon, warna, judul) { return '<button class="' + warna + ' mx-1" data-aksi="' + aksi + '" data-id="' + esc(id) + '" title="' + judul + '"><i class="fa-solid ' + ikon + '"></i></button>'; }
       $('pk-tbody').innerHTML = j.paket.length ? j.paket.map(function (p) {
         var aks = '';
+        var buka = p.status === 'draf' || p.status === 'diajukan' || p.status === 'ditolak';
+        if (admin || buka) aks += tombol('jadwal', p.id, 'fa-calendar-days', 'text-indigo-600 hover:text-indigo-800', 'Atur jadwal');
         if (p.status === 'draf' || p.status === 'ditolak') aks += tombol('ajukan', p.id, 'fa-paper-plane', 'text-blue-600 hover:text-blue-800', 'Ajukan ke admin');
         if (admin && (p.status === 'diajukan' || p.status === 'draf')) aks += tombol('setujui', p.id, 'fa-circle-check', 'text-green-600 hover:text-green-800', 'Setujui');
         if (admin && p.status === 'diajukan') aks += tombol('tolak', p.id, 'fa-circle-xmark', 'text-amber-600 hover:text-amber-800', 'Tolak');
         if (p.status === 'draf' || p.status === 'ditolak') aks += tombol('hapus', p.id, 'fa-trash', 'text-red-600 hover:text-red-800', 'Hapus');
-        return '<tr class="border-t"><td class="px-3 py-2">' + esc(p.id) + '</td><td class="px-3 py-2"><div class="font-medium">' + esc(p.nama) + '</div><div class="text-xs text-gray-500">oleh ' + esc(p.pembuat || '-') + '</div></td><td class="px-3 py-2">' + esc(p.mapel) +
+        return '<tr class="border-t"><td class="px-3 py-2">' + esc(p.id) + '</td><td class="px-3 py-2"><div class="font-medium">' + esc(p.nama) + '</div><div class="text-xs text-gray-500">oleh ' + esc(p.pembuat || '-') + '</div>' + jadwalHtml(p) + '</td><td class="px-3 py-2">' + esc(p.mapel) +
           '</td><td class="px-3 py-2">' + esc(p.kelas) + '</td><td class="px-3 py-2">' + p.jumlah_soal + '</td><td class="px-3 py-2">' + p.total_skor +
           '</td><td class="px-3 py-2"><span class="px-2 py-0.5 rounded-full text-xs ' + (WARNA[p.status] || 'bg-gray-100') + '">' + esc(p.status) + '</span>' +
           (p.status === 'ditolak' && p.catatan_admin ? '<div class="text-xs text-red-700 mt-1">' + esc(p.catatan_admin) + '</div>' : '') +
