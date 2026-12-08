@@ -93,7 +93,7 @@
       '<input type="number" min="0" max="' + so.skor_maks + '" step="0.5" data-nu-total value="' + (total_mode ? total : '') + '" class="mt-1 w-full sm:w-48 border border-gray-300 rounded-lg px-3 py-1.5"></label></div>' +
       '<div class="flex flex-wrap items-center gap-3 mt-3"><label class="text-sm flex items-center gap-1"><input type="checkbox" data-nu-pakai-total' + (total_mode ? ' checked' : '') + '> Isi total saja</label>' +
       '<span class="text-sm">Total: <b data-nu-jumlah>' + (total !== null ? total : '-') + '</b> / ' + so.skor_maks + '</span></div>' +
-      '<input type="text" maxlength="500" data-nu-komentar placeholder="Komentar untuk siswa (opsional)" value="' + esc(j.komentar || '') + '" class="mt-3 w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm">' +
+      '<input type="text" maxlength="500" data-nu-komentar placeholder="Komentar untuk siswa (opsional, tampil bersama nilai)" value="' + esc(j.komentar || '') + '" class="mt-3 w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm">' +
       '<div class="flex items-center gap-3 mt-3"><button class="px-4 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium" data-nu-simpan="' + i + '">Simpan</button><span data-nu-pesan class="text-sm"></span></div></div>';
     return h;
   }

@@ -224,6 +224,7 @@
       ? '<div class="text-xs text-gray-700 mt-1"><i class="fa-regular fa-calendar mr-1"></i>' + label + ': ' + esc(rentang(p.mulai, p.selesai)) + '</div>'
       : '<div class="text-xs ' + (disetujui ? 'text-amber-700' : 'text-gray-400') + ' mt-1"><i class="fa-regular fa-calendar mr-1"></i>' + (disetujui ? 'Jadwal belum diatur (siswa belum melihat paket ini)' : 'Belum ada usulan waktu') + '</div>';
     if (disetujui && p.token) h += '<div class="text-xs text-gray-700 mt-0.5"><i class="fa-solid fa-key mr-1"></i>Token: <b class="font-mono tracking-wider">' + esc(p.token) + '</b></div>';
+    h += '<div class="text-xs text-gray-700 mt-0.5"><i class="fa-regular fa-eye mr-1"></i>Nilai ke siswa: <b>' + (p.tampil_nilai ? 'Ya' : 'Tidak') + '</b></div>';
     return h;
   }
 
@@ -236,6 +237,16 @@
         var b = e.target.closest('[data-aksi]'); if (!b) return;
         var aksi = b.getAttribute('data-aksi'), id = b.getAttribute('data-id');
         if (aksi === 'jadwal') { bukaJadwal(id); return; }
+        if (aksi === 'tampilnilai') {
+          var tampil = !(DAFTAR[id] && DAFTAR[id].tampil_nilai);
+          NC.loader(true);
+          NC.api('paket_tampilnilai', { id: id, tampil: tampil }).then(function (j) {
+            if (!j.ok) { NC.toast(j.pesan || 'Gagal mengubah pengaturan.', 'galat'); return; }
+            NC.toast(tampil ? 'Nilai akan tampil ke siswa setelah penilaian selesai.' : 'Nilai disembunyikan dari siswa.');
+            muat(true);
+          }).catch(function () { NC.toast('Tidak dapat terhubung ke server.', 'galat'); }).then(function () { NC.loader(false); });
+          return;
+        }
         var tanya = window.tanyaAdmin || function (j, t) { return Promise.resolve(window.confirm(j + '\n' + t)); };
         var data = { id: id }, api = 'paket_' + aksi, judul, teks, ya;
         if (aksi === 'hapus') { judul = 'Hapus paket?'; teks = 'Paket ' + id + ' beserta soalnya akan dihapus. Gambar di Drive tidak ikut terhapus.'; ya = 'Hapus'; }
@@ -268,6 +279,7 @@
       $('pk-tbody').innerHTML = j.paket.length ? j.paket.map(function (p) {
         var aks = '';
         var buka = p.status === 'draf' || p.status === 'diajukan' || p.status === 'ditolak';
+        if (admin) aks += tombol('tampilnilai', p.id, p.tampil_nilai ? 'fa-eye' : 'fa-eye-slash', p.tampil_nilai ? 'text-green-600 hover:text-green-800' : 'text-gray-500 hover:text-gray-700', p.tampil_nilai ? 'Nilai tampil ke siswa (klik untuk menyembunyikan)' : 'Nilai disembunyikan (klik untuk menampilkan)');
         if (admin || buka) aks += tombol('jadwal', p.id, 'fa-calendar-days', 'text-indigo-600 hover:text-indigo-800', 'Atur jadwal');
         if (p.status === 'draf' || p.status === 'ditolak') aks += tombol('ajukan', p.id, 'fa-paper-plane', 'text-blue-600 hover:text-blue-800', 'Ajukan ke admin');
         if (admin && (p.status === 'diajukan' || p.status === 'draf')) aks += tombol('setujui', p.id, 'fa-circle-check', 'text-green-600 hover:text-green-800', 'Setujui');
