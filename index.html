@@ -792,7 +792,7 @@
       if (sisa <= 0) {
         setText('timer-display', '00:00:00');
         clearInterval(S.timerId);
-        selesaikan(true);
+        selesaikan(true, true);
         return;
       }
       var total = Math.floor(sisa / 1000);
@@ -1140,7 +1140,7 @@
     $('btn-confirm-batal').addEventListener('click', function () { hide('modal-confirm'); });
     $('btn-confirm-ya').addEventListener('click', function () { hide('modal-confirm'); selesaikan(false); });
 
-    function selesaikan(otomatis) {
+    function selesaikan(otomatis, karenaWaktu) {
       if (S.mengirim) return Promise.resolve();
       S.mengirim = true;
       clearInterval(S.timerId);
@@ -1152,9 +1152,17 @@
       Object.keys(S.jawaban).forEach(function (id) { kirim[id] = S.jawaban[id]; });
 
       function coba(n) {
-        return api('selesai_ujian', { id_paket: S.paket.id_paket, jawaban: kirim, pindah_tab: S.pelanggaran }, 30000)
+        return api('selesai_ujian', { id_paket: S.paket.id_paket, jawaban: kirim, pindah_tab: S.pelanggaran, waktu_habis: !!karenaWaktu }, 30000)
           .then(function (j) {
             if (j.ok) { S.aktif = false; hapusLokal(); tampilSelesai(j); return; }
+            if (j.lanjut) {                            // pengawas menambah waktu: lanjutkan dengan batas baru
+              S.batasMs = j.batas_ms;
+              S.kirimAktifMs = j.kirim_aktif_ms;
+              S.mengirim = false;
+              toast(j.pesan || 'Waktu ujian Anda ditambah.');
+              mulaiTimer(); jadwalkanSync();
+              return;
+            }
             if (otomatis && n < 8) { return tunggu(2500).then(function () { return coba(n + 1); }); }   // selisih jam kecil: coba lagi
             gagalKirim(j.pesan || 'Gagal mengirim jawaban.');
           }, function () {

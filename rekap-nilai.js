@@ -72,7 +72,8 @@
     var d = S.data, rg = d.ringkasan, kk = d.paket.kktp;
     var h = '<button class="text-sm text-blue-700 hover:underline mb-2" data-rk-kembali="1"><i class="fa-solid fa-arrow-left mr-1"></i>Daftar paket</button>' +
       '<div class="flex flex-wrap items-center justify-between gap-2 mb-3"><h2 class="text-xl font-bold text-blue-900">' + esc(d.paket.nama) + ' <span class="text-sm font-normal text-gray-500">(kelas ' + esc(d.paket.kelas) + (kk !== null ? ', KKTP ' + kk : '') + ')</span></h2>' +
-      '<button id="rk-unduh" class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm font-medium"><i class="fa-solid fa-file-excel mr-1"></i>Unduh Excel</button></div>' +
+      '<div class="flex flex-wrap gap-2">' + (root.BeritaAcara ? '<button id="rk-ba" class="px-4 py-2 bg-white border border-gray-300 hover:bg-gray-50 rounded-lg text-sm font-medium"><i class="fa-solid fa-file-signature mr-1"></i>Berita acara</button>' : '') +
+      '<button id="rk-unduh" class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm font-medium"><i class="fa-solid fa-file-excel mr-1"></i>Unduh Excel</button></div></div>' +
       '<div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 mb-4">' +
       kartu('Peserta', rg.peserta) + kartu('Dihitung', rg.dihitung) + kartu('Rata-rata', fmt(rg.rata_rata), 'text-green-700') + kartu('Tertinggi', fmt(rg.tertinggi)) + kartu('Terendah', fmt(rg.terendah)) +
       kartu('Tuntas', rg.tuntas === null ? '-' : rg.tuntas) + kartu('Belum tuntas', rg.belum_tuntas === null ? '-' : rg.belum_tuntas, 'text-red-700') + kartu('Belum mengerjakan', rg.belum_mengerjakan, 'text-gray-700') + '</div>';
@@ -84,7 +85,7 @@
     h += '<div class="flex flex-wrap items-center gap-2 mb-2"><label class="text-sm">Urutkan <select id="rk-urut" class="border border-gray-300 rounded-lg px-2 py-1 ml-1">' +
       [['nama', 'Nama (A-Z)'], ['terendah', 'Nilai terendah'], ['tertinggi', 'Nilai tertinggi'], ['status', 'Perlu perhatian dulu']].map(function (o) { return '<option value="' + o[0] + '"' + (S.urut === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>' +
       '<input id="rk-cari" type="search" placeholder="Cari nama atau NISN" value="' + esc(S.saring) + '" class="border border-gray-300 rounded-lg px-3 py-1 text-sm"></div>';
-    h += '<div class="bg-white rounded-xl border overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-gray-50 text-gray-600 text-xs uppercase"><tr><th class="px-3 py-2">No</th><th class="px-3 py-2">NISN</th><th class="px-3 py-2">Nama</th><th class="px-3 py-2">PG</th><th class="px-3 py-2">Uraian</th><th class="px-3 py-2">Nilai akhir</th><th class="px-3 py-2">Status</th><th class="px-3 py-2">Pindah tab</th><th class="px-3 py-2"></th></tr></thead><tbody id="rk-tbody"></tbody></table></div>';
+    h += '<div class="bg-white rounded-xl border overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-gray-50 text-gray-600 text-xs uppercase"><tr><th class="px-3 py-2">No</th><th class="px-3 py-2">NISN</th><th class="px-3 py-2">Nama</th><th class="px-3 py-2">PG</th><th class="px-3 py-2">Uraian</th><th class="px-3 py-2">Nilai akhir</th><th class="px-3 py-2">Status</th><th class="px-3 py-2">Pindah tab</th><th class="px-3 py-2">Tambahan waktu</th><th class="px-3 py-2"></th></tr></thead><tbody id="rk-tbody"></tbody></table></div>';
     akar().innerHTML = h;
     isiTabel();
   }
@@ -100,25 +101,26 @@
         (r.percobaan > 1 ? ' <span class="text-xs text-gray-500">(susulan ke-' + (r.percobaan - 1) + ')</span>' : '') + '</td><td class="px-3 py-2">' + fmt(r.nilai_pg) + '</td><td class="px-3 py-2">' + fmt(r.nilai_uraian) + '</td>' +
         '<td class="px-3 py-2 font-bold ' + (rendah ? 'text-red-700' : '') + '">' + fmt(r.nilai_akhir) + (r.tuntas === true ? ' <span class="text-xs font-normal text-green-700">Tuntas</span>' : r.tuntas === false ? ' <span class="text-xs font-normal text-red-700">Belum tuntas</span>' : '') + '</td>' +
         '<td class="px-3 py-2"><span class="px-2 py-0.5 rounded-full text-xs ' + st[1] + '">' + st[0] + '</span></td><td class="px-3 py-2">' + (r.pindah_tab ? '<span class="' + (r.pindah_tab >= d.paket.batas_pelanggaran ? 'text-red-700 font-semibold' : '') + '">' + r.pindah_tab + '</span>' : '0') + '</td>' +
+        '<td class="px-3 py-2">' + (r.tambahan_menit ? '<span class="text-amber-800 cursor-help" title="' + esc(r.tambahan_rincian) + '" data-rk-tambah>+' + r.tambahan_menit + ' mnt <i class="fa-solid fa-circle-info"></i></span>' : '-') + '</td>' +
         '<td class="px-3 py-2 text-right">' + (r.status === 'perlu_ditinjau' ? '<button class="px-3 py-1 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs" data-rk-tinjau="' + esc(r.id_sesi) + '">Tinjau</button>' : '') + '</td></tr>';
     });
-    $('rk-tbody').innerHTML = h || '<tr><td colspan="9" class="px-3 py-6 text-center text-gray-500">Tidak ada siswa yang cocok.</td></tr>';
+    $('rk-tbody').innerHTML = h || '<tr><td colspan="10" class="px-3 py-6 text-center text-gray-500">Tidak ada siswa yang cocok.</td></tr>';
   }
 
   // ---------- unduh Excel ----------
   function unduh() {
     if (typeof XLSX === 'undefined') { NC.toast('Pustaka Excel belum termuat. Periksa internet lalu muat ulang halaman.', 'galat'); return; }
     var d = S.data, rg = d.ringkasan;
-    var tabel = [['No', 'NISN', 'Nama', 'Kelas', 'Nilai PG', 'Nilai Uraian', 'Nilai Akhir', 'Status', 'Ketuntasan', 'Pindah tab', 'Soal terjawab', 'Total soal', 'Waktu selesai']];
+    var tabel = [['No', 'NISN', 'Nama', 'Kelas', 'Nilai PG', 'Nilai Uraian', 'Nilai Akhir', 'Status', 'Ketuntasan', 'Pindah tab', 'Soal terjawab', 'Total soal', 'Waktu selesai', 'Tambahan waktu (menit)', 'Rincian tambahan waktu']];
     urutkan(d.siswa).forEach(function (r, i) {
       tabel.push([i + 1, r.nisn, r.nama, r.kelas, r.nilai_pg, r.nilai_uraian, r.nilai_akhir, (STATUS[r.status] || [r.status])[0],
-        r.tuntas === true ? 'Tuntas' : r.tuntas === false ? 'Belum tuntas' : '', r.pindah_tab, r.terjawab, r.total_soal, r.waktu_selesai ? new Date(r.waktu_selesai).toLocaleString('id-ID') : '']);
+        r.tuntas === true ? 'Tuntas' : r.tuntas === false ? 'Belum tuntas' : '', r.pindah_tab, r.terjawab, r.total_soal, r.waktu_selesai ? new Date(r.waktu_selesai).toLocaleString('id-ID') : '', r.tambahan_menit || 0, r.tambahan_rincian || '']);
     });
     var ring = [['Paket', d.paket.nama], ['Kelas', d.paket.kelas], ['KKTP', d.paket.kktp === null ? '-' : d.paket.kktp], [], ['Peserta (seluruh siswa kelas)', rg.peserta], ['Nilai yang dihitung', rg.dihitung], ['Rata-rata', rg.rata_rata === null ? '-' : rg.rata_rata], ['Tertinggi', rg.tertinggi === null ? '-' : rg.tertinggi],
       ['Terendah', rg.terendah === null ? '-' : rg.terendah], ['Tuntas', rg.tuntas === null ? '-' : rg.tuntas], ['Belum tuntas', rg.belum_tuntas === null ? '-' : rg.belum_tuntas], ['Belum mengerjakan (tidak dihitung)', rg.belum_mengerjakan],
       ['Sedang mengerjakan', rg.sedang_mengerjakan], ['Menunggu penilaian uraian', rg.menunggu_uraian], ['Perlu ditinjau (tidak dihitung)', rg.perlu_ditinjau]];
     var wb = XLSX.utils.book_new();
-    var ws = XLSX.utils.aoa_to_sheet(tabel); ws['!cols'] = [{ wch: 5 }, { wch: 14 }, { wch: 28 }, { wch: 8 }, { wch: 9 }, { wch: 11 }, { wch: 11 }, { wch: 26 }, { wch: 14 }, { wch: 10 }, { wch: 13 }, { wch: 10 }, { wch: 20 }];
+    var ws = XLSX.utils.aoa_to_sheet(tabel); ws['!cols'] = [{ wch: 5 }, { wch: 14 }, { wch: 28 }, { wch: 8 }, { wch: 9 }, { wch: 11 }, { wch: 11 }, { wch: 26 }, { wch: 14 }, { wch: 10 }, { wch: 13 }, { wch: 10 }, { wch: 20 }, { wch: 12 }, { wch: 60 }];
     XLSX.utils.book_append_sheet(wb, ws, 'Rekap');
     var w2 = XLSX.utils.aoa_to_sheet(ring); w2['!cols'] = [{ wch: 36 }, { wch: 40 }];
     XLSX.utils.book_append_sheet(wb, w2, 'Ringkasan');
@@ -177,7 +179,9 @@
     if (a.getAttribute('data-rk-siap')) return;
     a.setAttribute('data-rk-siap', '1');
     a.addEventListener('click', function (e) {
-      var t = e.target.closest('[data-rk-buka],[data-rk-kembali],[data-rk-tinjau],#rk-unduh'); if (!t) return;
+      var t = e.target.closest('[data-rk-buka],[data-rk-kembali],[data-rk-tinjau],[data-rk-tambah],#rk-unduh,#rk-ba'); if (!t) return;
+      if (t.id === 'rk-ba') { root.BeritaAcara.buka(S.id); return; }
+      if (t.hasAttribute('data-rk-tambah')) { NC.toast('Tambahan waktu: ' + t.getAttribute('title')); return; }
       if (t.hasAttribute('data-rk-buka')) buka(t.getAttribute('data-rk-buka'));
       else if (t.hasAttribute('data-rk-kembali')) muat();
       else if (t.hasAttribute('data-rk-tinjau')) tinjau(t.getAttribute('data-rk-tinjau'));
