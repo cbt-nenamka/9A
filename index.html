@@ -537,13 +537,21 @@
         var kanan;
         if (x.nilai !== null && x.nilai !== undefined) {
           kanan = '<span class="text-2xl font-bold text-blue-700">' + esc(String(x.nilai)) + '</span>';
+        } else if (x.status === 'ditinjau') {
+          kanan = '<span class="text-xs bg-red-100 text-red-800 px-2 py-1 rounded-full">Sedang ditinjau guru</span>';
         } else if (x.status === 'menunggu_uraian') {
           kanan = '<span class="text-xs bg-amber-100 text-amber-800 px-2 py-1 rounded-full">Menunggu penilaian guru</span>';
         } else {
           kanan = '<span class="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded-full">Selesai</span>';
         }
-        html += '<div class="flex items-center justify-between gap-3 border border-gray-100 rounded-lg px-3 py-2"><div class="min-w-0"><div class="font-medium text-gray-800 truncate">' +
-          esc(x.nama) + '</div><div class="text-xs text-gray-500">' + esc(x.mapel) + '</div></div>' + kanan + '</div>';
+        var kom = '';
+        if (x.komentar && x.komentar.length) {
+          kom = '<div class="mt-2 text-sm text-gray-700 bg-blue-50 rounded-lg p-2"><div class="text-xs font-semibold text-blue-800 mb-1">Komentar guru</div>';
+          x.komentar.forEach(function (k) { kom += '<div class="mb-1"><span class="font-medium">Soal ' + k.no + ':</span> ' + esc(k.komentar) + '</div>'; });
+          kom += '</div>';
+        }
+        html += '<div class="border border-gray-100 rounded-lg px-3 py-2"><div class="flex items-center justify-between gap-3"><div class="min-w-0"><div class="font-medium text-gray-800 truncate">' +
+          esc(x.nama) + '</div><div class="text-xs text-gray-500">' + esc(x.mapel) + '</div></div>' + kanan + '</div>' + kom + '</div>';
       });
       setHtml('conf-hasil-list', html);
       show('conf-hasil');
@@ -743,7 +751,7 @@
           }
         });
         if (typeof lokal.idx === 'number' && lokal.idx >= 0 && lokal.idx < S.soal.length) S.idx = lokal.idx;
-        S.pelanggaran = Math.max(S.pelanggaran, lokal.pelanggaran || 0);
+        // pelanggaran dihitung server (S.pelanggaran sudah berisi angka server); hitungan lokal tidak dipakai
       }
 
       hide('view-confirm');
@@ -1044,9 +1052,10 @@
       if (S.antiPasang) return;
       S.antiPasang = true;
       document.addEventListener('visibilitychange', function () {
-        if (document.visibilityState === 'hidden') catatPelanggaran();
+        if (document.visibilityState === 'hidden') catatPelanggaran(); else laporKembali();
       });
       window.addEventListener('blur', catatPelanggaran);
+      window.addEventListener('focus', laporKembali);
       $('btn-ack-violation').addEventListener('click', function () {
         hide('modal-violation');
         layarPenuh();
@@ -1054,6 +1063,24 @@
       window.addEventListener('beforeunload', function (e) {
         if (S.aktif) { e.preventDefault(); e.returnValue = ''; }
       });
+    }
+
+    // Server menghitung pelanggaran sendiri (angka dari peramban tidak dipercaya); di sini hanya melapor.
+    function laporPelanggaran() {
+      S.keluarMs = Date.now();
+      api('lapor_pelanggaran', { id_paket: S.paket.id_paket }).then(function (j) {
+        if (j && j.ok && typeof j.jumlah === 'number') {
+          S.pelanggaran = j.jumlah;
+          setText('violation-count', String(S.pelanggaran));
+        }
+      }).catch(function () { /* gagal melapor: hitungan lokal tetap berjalan */ });
+    }
+
+    function laporKembali() {
+      if (!S.keluarMs || !S.aktif || !S.paket) return;
+      var lama = Math.round((Date.now() - S.keluarMs) / 1000);
+      S.keluarMs = 0;
+      api('lapor_pelanggaran', { id_paket: S.paket.id_paket, kembali: true, lama_detik: lama }).catch(function () {});
     }
 
     function catatPelanggaran() {
@@ -1065,6 +1092,7 @@
 
       S.pelanggaran++;
       simpanLokal();
+      laporPelanggaran();
       setText('violation-count', String(S.pelanggaran));
       setText('violation-batas', String(S.batasPelanggaran));
 
@@ -1132,6 +1160,7 @@
     function gagalKirim(pesan) {
       S.mengirim = false;
       toast(pesan);
+      hide('modal-violation'); $('btn-ack-violation').classList.remove('hidden');
       if (S.aktif) { mulaiTimer(); jadwalkanSync(); }
     }
 

@@ -23,8 +23,10 @@
       <div class="flex gap-2 mb-4 border-b">
         <button id="tab-paket" class="px-4 py-2 font-medium border-b-2 border-blue-600 text-blue-700"><i class="fa-solid fa-file-pen mr-1"></i>Paket Soal Saya</button>
         <button id="tab-nilai" class="px-4 py-2 font-medium border-b-2 border-transparent text-gray-600 hover:text-blue-700"><i class="fa-solid fa-pen-to-square mr-1"></i>Penilaian Uraian</button>
+        <button id="tab-rekap" class="px-4 py-2 font-medium border-b-2 border-transparent text-gray-600 hover:text-blue-700"><i class="fa-solid fa-chart-column mr-1"></i>Rekap Nilai</button>
       </div>
       <div id="sec-nilai" class="hidden"><div id="nu-akar"></div></div>
+      <div id="sec-rekap" class="hidden"><div id="rk-akar"></div></div>
       <div id="sec-paket">
       <h2 class="text-2xl font-bold text-blue-900 mb-4">Paket Soal Saya</h2>
       <div class="bg-white rounded-xl border p-4 mb-4">
@@ -82,6 +84,7 @@
   <script src="paket-validasi.js"></script>
   <script src="paket-admin.js"></script>
   <script src="nilai-uraian.js"></script>
+  <script src="rekap-nilai.js"></script>
   <script>
   (function () {
     'use strict';
@@ -126,15 +129,16 @@
       }).catch(function () { galat('Tidak dapat terhubung ke server.'); }).then(function () { NC.loader(false); });
     });
 
-    function tab(nilai) {
-      $('sec-nilai').classList.toggle('hidden', !nilai);
-      $('sec-paket').classList.toggle('hidden', nilai);
-      $('tab-nilai').className = 'px-4 py-2 font-medium border-b-2 ' + (nilai ? 'border-blue-600 text-blue-700' : 'border-transparent text-gray-600 hover:text-blue-700');
-      $('tab-paket').className = 'px-4 py-2 font-medium border-b-2 ' + (nilai ? 'border-transparent text-gray-600 hover:text-blue-700' : 'border-blue-600 text-blue-700');
-      if (nilai) NilaiUraian.muat(); else PaketAdmin.muat(true);
+    var TAB = { paket: ['tab-paket', 'sec-paket'], nilai: ['tab-nilai', 'sec-nilai'], rekap: ['tab-rekap', 'sec-rekap'] };
+    function tab(nama) {
+      Object.keys(TAB).forEach(function (k) {
+        var aktif = k === nama;
+        $(TAB[k][1]).classList.toggle('hidden', !aktif);
+        $(TAB[k][0]).className = 'px-4 py-2 font-medium border-b-2 ' + (aktif ? 'border-blue-600 text-blue-700' : 'border-transparent text-gray-600 hover:text-blue-700');
+      });
+      if (nama === 'nilai') NilaiUraian.muat(); else if (nama === 'rekap') RekapNilai.muat(); else PaketAdmin.muat(true);
     }
-    $('tab-paket').addEventListener('click', function () { tab(false); });
-    $('tab-nilai').addEventListener('click', function () { tab(true); });
+    Object.keys(TAB).forEach(function (k) { $(TAB[k][0]).addEventListener('click', function () { tab(k); }); });
 
     PaketAdmin.muat();
   })();

@@ -60,7 +60,7 @@
         <button class="nav-segera text-left px-3 py-2 rounded-lg text-gray-400 whitespace-nowrap"><i class="fa-solid fa-database w-5"></i> Bank Soal</button>
         <button class="nav-btn text-left px-3 py-2 rounded-lg hover:bg-blue-50 whitespace-nowrap" data-sec="paket"><i class="fa-solid fa-file-pen w-5"></i> Paket Soal</button>
         <button class="nav-btn text-left px-3 py-2 rounded-lg hover:bg-blue-50 whitespace-nowrap" data-sec="nilai"><i class="fa-solid fa-pen-to-square w-5"></i> Penilaian Uraian</button>
-        <button class="nav-segera text-left px-3 py-2 rounded-lg text-gray-400 whitespace-nowrap"><i class="fa-solid fa-chart-column w-5"></i> Rekap Nilai</button>
+        <button class="nav-btn text-left px-3 py-2 rounded-lg hover:bg-blue-50 whitespace-nowrap" data-sec="rekap"><i class="fa-solid fa-chart-column w-5"></i> Rekap Nilai</button>
       </aside>
 
       <main class="flex-1 p-4 md:p-6 min-w-0">
@@ -236,6 +236,9 @@
         <!-- PENILAIAN URAIAN -->
         <section id="sec-nilai" class="hidden"><div id="nu-akar"></div></section>
 
+        <!-- REKAP NILAI -->
+        <section id="sec-rekap" class="hidden"><div id="rk-akar"></div></section>
+
         <!-- MATA PELAJARAN -->
         <section id="sec-mapel" class="hidden">
           <div class="flex items-center justify-between flex-wrap gap-2 mb-4">
@@ -377,6 +380,7 @@
   <script src="paket-validasi.js"></script>
   <script src="paket-admin.js"></script>
   <script src="nilai-uraian.js"></script>
+  <script src="rekap-nilai.js"></script>
   <script>
   (function () {
     'use strict';
@@ -404,7 +408,7 @@
     $('btn-keluar').addEventListener('click', function () { NC.keluar(); });
 
     function tampilSeksi(nama) {
-      ['beranda', 'siswa', 'staf', 'mapel', 'paket', 'nilai'].forEach(function (n) { $('sec-' + n).classList.toggle('hidden', n !== nama); });
+      ['beranda', 'siswa', 'staf', 'mapel', 'paket', 'nilai', 'rekap'].forEach(function (n) { $('sec-' + n).classList.toggle('hidden', n !== nama); });
       Array.prototype.forEach.call(document.querySelectorAll('.nav-btn'), function (b) {
         var aktif = b.getAttribute('data-sec') === nama;
         b.classList.toggle('bg-blue-100', aktif);
@@ -420,6 +424,7 @@
         if (nama === 'mapel') muatMapel();
         if (nama === 'paket') PaketAdmin.muat();
         if (nama === 'nilai') NilaiUraian.muat();
+        if (nama === 'rekap') RekapNilai.muat();
       });
     });
     Array.prototype.forEach.call(document.querySelectorAll('.nav-segera'), function (b) {
