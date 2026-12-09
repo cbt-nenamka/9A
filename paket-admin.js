@@ -149,6 +149,7 @@
 
   // ---------- jadwal dan token ----------
   var DAFTAR = {};
+  var PENGAWAS = [];   // akun pengawas aktif (hanya dikirim untuk admin)
   var ALFABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   function p2(n) { return (n < 10 ? '0' : '') + n; }
   function keInput(ms) { var d = new Date(ms); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()) + 'T' + p2(d.getHours()) + ':' + p2(d.getMinutes()); }
@@ -172,6 +173,9 @@
       '<div class="flex gap-2"><input id="pj-token" maxlength="12" autocomplete="off" class="flex-1 border border-gray-300 rounded-lg px-3 py-2 font-mono uppercase">' +
       '<button id="pj-acak" type="button" class="px-3 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg text-sm"><i class="fa-solid fa-shuffle mr-1"></i>Acak</button></div>' +
       '<p class="text-xs text-gray-500 mt-1">4 sampai 12 huruf atau angka. Kosongkan untuk memakai token yang ada (dibuat otomatis saat paket disetujui).</p></div>' +
+      '<div id="pj-pengawas-wrap" class="hidden mb-3"><label class="block text-sm font-medium mb-1" for="pj-pengawas" id="pj-pengawas-label">Pengawas</label>' +
+      '<select id="pj-pengawas" class="w-full border border-gray-300 rounded-lg px-3 py-2"></select>' +
+      '<p class="text-xs text-gray-500 mt-1">Hanya pengawas ini yang dapat memantau ujian, mereset login, menambah waktu, dan menulis berita acara. Admin dapat menggantinya kapan saja.</p></div>' +
       '<p id="pj-galat" class="hidden text-sm text-red-600 mb-3"></p>' +
       '<div class="flex gap-3"><button id="pj-batal" type="button" class="flex-1 bg-gray-200 hover:bg-gray-300 font-medium py-2.5 rounded-lg">Batal</button>' +
       '<button id="pj-simpan" type="button" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-lg">Simpan</button></div></div>';
@@ -202,14 +206,29 @@
     $('pj-selesai').min = !sus && pk.sudah_mulai && pk.selesai ? keInput(pk.selesai) : '';
     $('pj-token').value = '';
     $('pj-token-wrap').classList.toggle('hidden', !admin || sus);
+    // pengawas: hanya admin, untuk paket yang sudah disetujui
+    var aturPengawas = admin && disetujui;
+    $('pj-pengawas-wrap').classList.toggle('hidden', !aturPengawas);
+    if (aturPengawas) {
+      var pilihan = PENGAWAS.slice(), kini = sus ? pk.pengawas_susulan : pk.pengawas;
+      if (kini && !pilihan.some(function (x) { return x.id === kini; })) pilihan.push({ id: kini, nama: (sus ? pk.pengawas_susulan_nama : pk.pengawas_nama) + ' (tidak aktif)' });
+      $('pj-pengawas-label').textContent = sus ? 'Pengawas jadwal susulan' : 'Pengawas jadwal utama';
+      $('pj-pengawas').innerHTML = '<option value="">' + (sus ? 'Sama dengan pengawas jadwal utama' + (pk.pengawas_nama ? ' (' + esc(pk.pengawas_nama) + ')' : '') : 'Belum ditetapkan') + '</option>' +
+        pilihan.map(function (x) { return '<option value="' + esc(x.id) + '">' + esc(x.nama) + '</option>'; }).join('');
+      $('pj-pengawas').value = kini || '';
+    }
     $('pj-galat').classList.add('hidden');
     $('pj-simpan').onclick = function () {
       function galat(m) { $('pj-galat').textContent = m; $('pj-galat').classList.remove('hidden'); }
       var mulai = new Date($('pj-mulai').value).getTime(), selesai = new Date($('pj-selesai').value).getTime();
       if (isNaN(mulai) || isNaN(selesai)) { galat('Isi waktu mulai dan waktu selesai.'); return; }
+      // input hanya sampai menit: bila tidak diubah, kirim nilai asli agar detiknya tidak hilang (aturan waktu terkunci membandingkan sampai detik)
+      if ($('pj-mulai').disabled || (vm && $('pj-mulai').value === keInput(vm))) mulai = vm;
+      if (vs && $('pj-selesai').value === keInput(vs)) selesai = vs;
       var data = { id: id, mulai: mulai, selesai: selesai };
       if (sus) data.jenis = 'susulan';
       if (admin && !sus && $('pj-token').value.trim()) data.token = $('pj-token').value.trim();
+      if (aturPengawas) data.pengawas = $('pj-pengawas').value;
       NC.loader(true);
       NC.api('paket_jadwal', data).then(function (j) {
         if (!j.ok) { galat(j.pesan || 'Gagal menyimpan jadwal.'); return; }
@@ -228,6 +247,13 @@
       ? '<div class="text-xs text-gray-700 mt-1"><i class="fa-regular fa-calendar mr-1"></i>' + label + ': ' + esc(rentang(p.mulai, p.selesai)) + '</div>'
       : '<div class="text-xs ' + (disetujui ? 'text-amber-700' : 'text-gray-400') + ' mt-1"><i class="fa-regular fa-calendar mr-1"></i>' + (disetujui ? 'Jadwal belum diatur (siswa belum melihat paket ini)' : 'Belum ada usulan waktu') + '</div>';
     if (p.mulai_susulan && p.selesai_susulan) h += '<div class="text-xs text-amber-700 mt-0.5"><i class="fa-solid fa-calendar-plus mr-1"></i>Susulan: ' + esc(rentang(p.mulai_susulan, p.selesai_susulan)) + '</div>';
+    if (disetujui) {
+      h += p.pengawas
+        ? '<div class="text-xs text-gray-700 mt-0.5"><i class="fa-solid fa-user-tie mr-1"></i>Pengawas: <b>' + esc(p.pengawas_nama) + '</b></div>'
+        : '<div class="text-xs mt-0.5"><span class="px-2 py-0.5 rounded bg-yellow-100 text-yellow-800" data-pengawas-kosong><i class="fa-solid fa-triangle-exclamation mr-1"></i>Pengawas belum ditetapkan</span></div>';
+      if (p.mulai_susulan && p.selesai_susulan) h += '<div class="text-xs text-gray-700 mt-0.5"><i class="fa-solid fa-user-tie mr-1"></i>Pengawas susulan: <b>' +
+        esc(p.pengawas_susulan ? p.pengawas_susulan_nama : (p.pengawas_nama || '-') + ' (sama dengan jadwal utama)') + '</b></div>';
+    }
     if (disetujui && p.token) h += '<div class="text-xs text-gray-700 mt-0.5"><i class="fa-solid fa-key mr-1"></i>Token: <b class="font-mono tracking-wider">' + esc(p.token) + '</b></div>';
     h += '<div class="text-xs text-gray-700 mt-0.5"><i class="fa-regular fa-eye mr-1"></i>Nilai ke siswa: <b>' + (p.tampil_nilai ? 'Ya' : 'Tidak') + '</b></div>';
     return h;
@@ -280,6 +306,7 @@
       if (!j.ok) { NC.toast(j.pesan || 'Gagal memuat paket.', 'galat'); return; }
       var admin = NC.sesi().profil.peran === 'admin';
       DAFTAR = {}; j.paket.forEach(function (x) { DAFTAR[x.id] = x; });
+      PENGAWAS = j.pengawas_tersedia || [];
       var WARNA = { draf: 'bg-gray-100', diajukan: 'bg-amber-100 text-amber-800', disetujui: 'bg-green-100 text-green-800', ditolak: 'bg-red-100 text-red-800' };
       function tombol(aksi, id, ikon, warna, judul) { return '<button class="' + warna + ' mx-1" data-aksi="' + aksi + '" data-id="' + esc(id) + '" title="' + judul + '"><i class="fa-solid ' + ikon + '"></i></button>'; }
       $('pk-tbody').innerHTML = j.paket.length ? j.paket.map(function (p) {

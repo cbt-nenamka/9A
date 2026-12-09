@@ -9,6 +9,13 @@
   function dua(n) { return (n < 10 ? '0' : '') + n; }
   function tanggal(ms) { var d = new Date(ms); return HARI[d.getDay()] + ', ' + d.getDate() + ' ' + BULAN[d.getMonth()] + ' ' + d.getFullYear(); }
   function jam(ms) { var d = new Date(ms); return dua(d.getHours()) + '.' + dua(d.getMinutes()); }
+  function hariSama(a, b) { return new Date(a).toDateString() === new Date(b).toDateString(); }
+  /** "14.09 s.d. 15.30" bila satu hari; bila melewati hari, tanggal ikut ditulis. */
+  function rentang(w) {
+    if (hariSama(w.mulai, w.selesai)) return jam(w.mulai) + ' s.d. ' + jam(w.selesai);
+    return tanggal(w.mulai) + ' ' + jam(w.mulai) + ' s.d. ' + tanggal(w.selesai) + ' ' + jam(w.selesai);
+  }
+  var KEPUTUSAN = { perlu_ditinjau: 'Menunggu keputusan guru', diterima: 'Nilai diterima', susulan: 'Ujian susulan' };
   function waktu(ms) { var d = new Date(ms); return d.getDate() + ' ' + BULAN[d.getMonth()].slice(0, 3) + ' ' + jam(ms); }
 
   function pasangModal() {
@@ -45,8 +52,9 @@
       '<table class="tanpa-garis"><tbody>' +
       '<tr><td style="width:34%">Nama ujian</td><td>: ' + esc(p.nama) + ' (' + esc(p.id) + ')</td></tr>' +
       '<tr><td>Mata pelajaran</td><td>: ' + esc(p.mapel) + '</td></tr><tr><td>Kelas</td><td>: ' + esc(p.kelas) + '</td></tr>' +
-      (utama ? '<tr><td>Hari, tanggal</td><td>: ' + tanggal(utama.mulai) + '</td></tr><tr><td>Waktu</td><td>: ' + jam(utama.mulai) + ' s.d. ' + jam(utama.selesai) + ' (durasi pengerjaan ' + p.durasi_menit + ' menit)</td></tr>' : '') +
-      (sus ? '<tr><td>Jadwal susulan</td><td>: ' + tanggal(sus.mulai) + ', ' + jam(sus.mulai) + ' s.d. ' + jam(sus.selesai) + '</td></tr>' : '') +
+      (utama ? (hariSama(utama.mulai, utama.selesai) ? '<tr><td>Hari, tanggal</td><td>: ' + tanggal(utama.mulai) + '</td></tr>' : '') +
+        '<tr><td>Waktu</td><td>: ' + rentang(utama) + ' (durasi pengerjaan ' + p.durasi_menit + ' menit)</td></tr>' : '') +
+      (sus ? '<tr><td>Jadwal susulan</td><td>: ' + (hariSama(sus.mulai, sus.selesai) ? tanggal(sus.mulai) + ', ' : '') + rentang(sus) + '</td></tr>' : '') +
       '</tbody></table>';
     var k = j.kehadiran;
     h += '<h4>1. Kehadiran peserta</h4><table class="tanpa-garis"><tbody><tr><td style="width:34%">Jumlah peserta</td><td>: ' + k.peserta + ' siswa</td></tr>' +
@@ -56,12 +64,14 @@
       j.tambahan.map(function (t, i) { return [i + 1, esc(t.nama), '+' + t.menit, esc(t.alasan), esc(t.keterangan), esc(t.oleh), jam(t.waktu)]; })) : '<div>Tidak ada.</div>');
     h += '<h4>3. Reset login</h4>' + (j.reset.length ? tabel(['No', 'Nama siswa', 'Dilakukan oleh', 'Jam'],
       j.reset.map(function (t, i) { return [i + 1, esc(t.nama), esc(t.oleh), waktu(t.waktu)]; })) : '<div>Tidak ada.</div>');
-    h += '<h4>4. Hasil yang ditahan karena pelanggaran</h4><div>' + (j.ditahan ? j.ditahan + ' siswa (keputusan oleh guru; rincian di Rekap Nilai).' : 'Tidak ada.') + '</div>';
+    var pl = j.pelanggaran || [];
+    h += '<h4>4. Siswa yang mencapai batas pelanggaran (hasil ditahan, diputuskan guru)</h4>' + (pl.length ? tabel(['No', 'NISN', 'Nama', 'Keputusan guru'],
+      pl.map(function (t, i) { return [i + 1, esc(t.nisn), esc(t.nama) + (t.percobaan > 1 ? ' (susulan ke-' + (t.percobaan - 1) + ')' : ''), KEPUTUSAN[t.keputusan] || esc(t.keputusan)]; })) : '<div>Tidak ada.</div>');
     h += '<h4>5. Catatan kejadian</h4>' + (j.catatan.length ? tabel(['No', 'Waktu', 'Catatan', 'Ditulis oleh'],
       j.catatan.map(function (c, i) { return [i + 1, waktu(c.waktu), esc(c.isi).replace(/\n/g, '<br>'), esc(c.oleh)]; })) : '<div>Tidak ada catatan.</div>');
-    var ttd = j.petugas.length ? j.petugas : [''];
+    var ttd = j.ttd && j.ttd.length ? j.ttd : [{ label: 'Pengawas', nama: '' }];
     h += '<div style="margin-top:28px">' + (utama ? tanggal(utama.mulai) : '') + '</div><div style="display:flex;flex-wrap:wrap;gap:24px;margin-top:6px">' +
-      ttd.map(function (n) { return '<div style="min-width:200px">Pengawas,<div style="height:64px"></div>( ' + (n ? esc(n) : '.................................') + ' )</div>'; }).join('') + '</div>';
+      ttd.map(function (t) { return '<div style="min-width:200px">' + esc(t.label) + ',<div style="height:64px"></div>( ' + (t.nama ? esc(t.nama) : '.................................') + ' )</div>'; }).join('') + '</div>';
     return h;
   }
 

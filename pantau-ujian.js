@@ -32,9 +32,16 @@
     if (d < 3600) return Math.floor(d / 60) + ' mnt lalu';
     return jam(ms);
   }
+  var BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+  function tgl(ms) { var d = new Date(ms); return d.getDate() + ' ' + BLN[d.getMonth()]; }
+  function hariSama(a, b) { return new Date(a).toDateString() === new Date(b).toDateString(); }
   function jendelaTeks(w) {
     var f = FASE[w.fase] || [w.fase, ''];
-    return (w.jenis === 'susulan' ? 'Susulan ' : '') + jam(w.mulai) + ' s.d. ' + jam(w.selesai) + ' <span class="px-2 py-0.5 rounded-full text-xs ' + f[1] + '">' + f[0] + '</span>';
+    // tanggal ditulis bila jadwal melewati hari atau bukan hari ini (mis. "9 Des 14.09 s.d. 10 Des 14.09")
+    var tampilTgl = !hariSama(w.mulai, w.selesai) || !hariSama(w.mulai, sekarang());
+    var a = (tampilTgl ? tgl(w.mulai) + ' ' : '') + jam(w.mulai), b = (tampilTgl && !hariSama(w.mulai, w.selesai) ? tgl(w.selesai) + ' ' : '') + jam(w.selesai);
+    return (w.jenis === 'susulan' ? 'Susulan ' : '') + a + ' s.d. ' + b + ' <span class="px-2 py-0.5 rounded-full text-xs ' + f[1] + '">' + f[0] + '</span>' +
+      ' <span class="text-xs text-gray-500">&middot; Pengawas: ' + (w.pengawas ? esc(w.pengawas) : '<span class="text-yellow-700">belum ditetapkan</span>') + '</span>';
   }
   function berhentiSegar() { clearInterval(S.segarId); clearInterval(S.detikId); S.segarId = S.detikId = null; }
   function terlihat() { var a = akar(); return a && a.offsetParent !== null && document.visibilityState === 'visible'; }
@@ -48,8 +55,10 @@
       S.offset = j.server_ms - Date.now();
       var h = '<div class="flex flex-wrap items-center justify-between gap-2 mb-1"><h2 class="text-2xl font-bold text-blue-900">Pantau Ujian</h2>' +
         '<button class="px-3 py-1.5 bg-white border border-gray-300 rounded-lg text-sm hover:bg-gray-50" data-pu-daftar="1"><i class="fa-solid fa-rotate mr-1"></i>Perbarui</button></div>' +
-        '<p class="text-sm text-gray-600 mb-4">Ujian yang dijadwalkan hari ini (jadwal utama atau susulan) dan ujian yang masih memiliki siswa mengerjakan.</p>';
-      if (!j.paket.length) h += '<div class="bg-white rounded-xl border p-8 text-center text-gray-500">Tidak ada ujian terjadwal hari ini.</div>';
+        '<p class="text-sm text-gray-600 mb-4">' + (NC.sesi().profil.peran === 'admin' ? 'Semua ujian' : 'Ujian yang ditugaskan kepada Anda') +
+        ' yang dijadwalkan hari ini (jadwal utama atau susulan), serta ujian yang masih memiliki siswa mengerjakan.</p>';
+      if (!j.paket.length) h += '<div class="bg-white rounded-xl border p-8 text-center text-gray-500">' + (NC.sesi().profil.peran === 'admin' ? 'Tidak ada ujian terjadwal hari ini.'
+        : 'Tidak ada ujian yang ditugaskan kepada Anda hari ini. Bila seharusnya ada, minta admin menetapkan Anda sebagai pengawas (menu Paket Soal, ikon kalender).') + '</div>';
       j.paket.forEach(function (p) {
         h += '<div class="bg-white rounded-xl border p-4 mb-3 flex flex-wrap items-center justify-between gap-3"><div><div class="font-semibold text-blue-900">' + esc(p.nama) + '</div>' +
           '<div class="text-xs text-gray-500 mb-1">' + esc(p.id) + ' &middot; ' + esc(p.mapel) + ' &middot; kelas ' + esc(p.kelas) + ' &middot; ' + p.durasi_menit + ' menit &middot; ' + p.peserta + ' peserta</div>' +
@@ -202,12 +211,17 @@
       '<label class="block text-sm font-medium mb-1" for="pu-m-menit">Tambahan (menit)</label><input id="pu-m-menit" type="number" min="1" step="1" class="w-32 border border-gray-300 rounded-lg px-3 py-2 mb-3">' +
       '<label class="block text-sm font-medium mb-1" for="pu-m-alasan">Alasan</label><select id="pu-m-alasan" class="w-full border border-gray-300 rounded-lg px-3 py-2 mb-3"></select>' +
       '<label class="block text-sm font-medium mb-1" for="pu-m-ket">Keterangan singkat</label><input id="pu-m-ket" type="text" maxlength="200" class="w-full border border-gray-300 rounded-lg px-3 py-2 mb-2" placeholder="Contoh: laptop mati, pindah ke perangkat cadangan">' +
+      '<p id="pu-m-awas" class="hidden text-sm bg-orange-50 border border-orange-200 text-orange-800 rounded-lg p-2 mb-3"></p>' +
       '<p class="text-xs text-gray-500 mb-3">Bila waktu siswa sudah habis karena perangkat mati, berikan tambahan waktu <b>sebelum</b> siswa login ulang. Penambahan dicatat atas nama Anda dan terlihat oleh guru di Rekap Nilai.</p>' +
       '<p id="pu-m-galat" class="hidden text-sm text-red-600 mb-3"></p><div class="flex gap-3">' +
       '<button id="pu-m-batal" type="button" class="flex-1 bg-gray-200 hover:bg-gray-300 font-medium py-2.5 rounded-lg">Batal</button>' +
       '<button id="pu-m-simpan" type="button" class="flex-1 bg-amber-500 hover:bg-amber-600 text-white font-bold py-2.5 rounded-lg">Tambahkan</button></div></div>';
     document.body.appendChild(m);
     $('pu-m-batal').addEventListener('click', function () { m.classList.add('hidden'); S.sibuk = false; });
+    ['pu-m-menit', 'pu-m-alasan', 'pu-m-ket'].forEach(function (id) {   // pesan galat lama hilang begitu isian diubah
+      $(id).addEventListener('input', function () { $('pu-m-galat').classList.add('hidden'); });
+      $(id).addEventListener('change', function () { $('pu-m-galat').classList.add('hidden'); });
+    });
   }
 
   function tambah(id) {
@@ -222,6 +236,12 @@
     $('pu-m-menit').max = admin ? 60 : sisa; $('pu-m-menit').value = Math.min(5, admin ? 60 : sisa);
     $('pu-m-alasan').innerHTML = '<option value="">Pilih alasan</option>' + Object.keys(S.data.alasan).map(function (k) { return '<option value="' + esc(k) + '">' + esc(S.data.alasan[k]) + '</option>'; }).join('');
     $('pu-m-ket').value = ''; $('pu-m-galat').textContent = ''; $('pu-m-galat').classList.add('hidden');
+    var sisaMs = x.batas_ms === null ? null : x.batas_ms - sekarang();
+    $('pu-m-awas').textContent = sisaMs !== null && sisaMs < 2 * 60000
+      ? (sisaMs <= 0 ? 'Waktu siswa ini sudah habis. ' : 'Waktu siswa ini tinggal kurang dari 2 menit. ') +
+        'Bila perangkatnya masih menyala, jawaban terkirim otomatis begitu waktunya habis, dan tambahan waktu sesudah itu ditolak. Simpan segera.'
+      : '';
+    $('pu-m-awas').classList.toggle('hidden', !$('pu-m-awas').textContent);
     $('pu-m-simpan').onclick = function () {
       function galat(p) { $('pu-m-galat').textContent = p; $('pu-m-galat').classList.remove('hidden'); }
       if (!$('pu-m-alasan').value) { galat('Pilih alasan.'); return; }
