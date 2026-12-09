@@ -135,6 +135,7 @@
       <header class="bg-blue-900 text-white p-4 shadow-md flex justify-between items-center">
         <div class="font-bold text-lg"><i class="fa-solid fa-school mr-2"></i><span id="conf-judul">Nenamka CALAKAN</span></div>
         <div class="flex items-center gap-3">
+          <button id="btn-hasil-saya" class="hidden bg-white/10 hover:bg-white/20 px-3 py-1 rounded-full text-sm"><i class="fa-solid fa-clipboard-check mr-1"></i>Hasil Ujian Saya</button>
           <div class="flex items-center gap-2 bg-blue-800 px-3 py-1 rounded-full text-sm">
             <i class="fa-solid fa-user-circle"></i> <span id="confirm-nama">Nama Peserta</span>
           </div>
@@ -142,12 +143,16 @@
         </div>
       </header>
 
-      <section id="conf-hasil" class="hidden w-full max-w-xl mx-auto px-4 pt-4">
-        <div class="bg-white rounded-2xl shadow p-4">
-          <h3 class="font-bold text-blue-900 mb-2"><i class="fa-solid fa-clipboard-check mr-2"></i>Hasil ujian saya</h3>
-          <div id="conf-hasil-list" class="space-y-2"></div>
+      <div id="modal-hasil" class="hidden fixed inset-0 bg-black/60 z-[90] flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[85vh] flex flex-col">
+          <div class="flex items-center justify-between p-4 border-b">
+            <h3 class="font-bold text-blue-900"><i class="fa-solid fa-clipboard-check mr-2"></i>Hasil Ujian Saya</h3>
+            <button id="btn-tutup-hasil-x" class="text-gray-400 hover:text-gray-700" title="Tutup"><i class="fa-solid fa-xmark text-xl"></i></button>
+          </div>
+          <div id="conf-hasil-list" class="p-4 space-y-2 overflow-y-auto"></div>
+          <div class="p-4 border-t"><button id="btn-tutup-hasil" class="w-full bg-gray-200 hover:bg-gray-300 font-medium py-2.5 rounded-lg">Tutup</button></div>
         </div>
-      </section>
+      </div>
 
       <main class="flex-1 flex items-center justify-center p-4">
         <!-- Belum ada ujian -->
@@ -514,6 +519,10 @@
     }
     $('btn-keluar').addEventListener('click', keluar);
     $('btn-keluar-selesai').addEventListener('click', keluar);
+    $('btn-hasil-saya').addEventListener('click', function () { show('modal-hasil'); });
+    $('btn-tutup-hasil').addEventListener('click', function () { hide('modal-hasil'); });
+    $('btn-tutup-hasil-x').addEventListener('click', function () { hide('modal-hasil'); });
+    $('modal-hasil').addEventListener('click', function (e) { if (e.target === this) hide('modal-hasil'); });
 
     // ============================================================
     // HALAMAN KONFIRMASI DAN RUANG TUNGGU
@@ -531,12 +540,15 @@
 
     function gambarHasil() {
       var daftar = S.hasil || [];
-      if (!daftar.length) { hide('conf-hasil'); return; }
+      if (!daftar.length) { hide('btn-hasil-saya'); return; }
       var html = '';
       daftar.forEach(function (x) {
         var kanan;
         if (x.nilai !== null && x.nilai !== undefined) {
           kanan = '<span class="text-2xl font-bold text-blue-700">' + esc(String(x.nilai)) + '</span>';
+        } else if (x.status === 'susulan') {
+          var jw = x.susulan_mulai ? new Date(x.susulan_mulai).toLocaleString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+          kanan = '<span class="text-xs bg-amber-100 text-amber-800 px-2 py-1 rounded-full text-right">' + (jw ? 'Ujian susulan: ' + esc(jw) : 'Ujian susulan: menunggu jadwal') + '</span>';
         } else if (x.status === 'ditinjau') {
           kanan = '<span class="text-xs bg-red-100 text-red-800 px-2 py-1 rounded-full">Sedang ditinjau guru</span>';
         } else if (x.status === 'menunggu_uraian') {
@@ -554,7 +566,7 @@
           esc(x.nama) + '</div><div class="text-xs text-gray-500">' + esc(x.mapel) + '</div></div>' + kanan + '</div>' + kom + '</div>';
       });
       setHtml('conf-hasil-list', html);
-      show('conf-hasil');
+      show('btn-hasil-saya');
     }
 
     function masukKonfirmasi() {
