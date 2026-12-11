@@ -236,7 +236,7 @@
     d.butir.forEach(function (b) {
       (b.opsi || []).forEach(function (o) { so.push([b.no, b.tipe, o.k, o.kunci ? 'kunci' : '', o.jumlah, o.atas, o.bawah]); });
       (b.pernyataan || []).forEach(function (x, i) { so.push([b.no, b.tipe, 'Pernyataan ' + (i + 1), x.kunci, x.persen + '% benar', '', '']); });
-      (b.kriteria || []).forEach(function (k) { so.push([b.no, b.tipe, k.kriteria, '', k.persen === null ? '-' : k.persen + '%', '', '']); });
+      (b.kriteria || []).forEach(function (k) { so.push([b.no, b.tipe, k.kriteria, '', k.persen === null ? 'dinilai total saja' : k.persen + '%', '', '']); });
     });
     lembar('Sebaran Jawaban', so, [5, 8, 40, 14, 14, 14, 14]);
     var sw = [['No', 'NISN', 'Nama', 'Nilai akhir', 'Kategori', 'KKTP'].concat(d.indikator.map(function (g) { return g.label; })).concat(['Saran'])];
